@@ -31,7 +31,7 @@ def _rows(path: Path, required: set[str]):
             if None in row:
                 raise DataValidationError(f"{path.name}:{line_no}: row has more fields than the header")
             if all(value is None or value == "" for value in row.values()):
-                continue
+                raise DataValidationError(f"{path.name}:{line_no}: empty record is not allowed")
             yield line_no, row
     except csv.Error as exc:
         raise DataValidationError(f"{path.name}: malformed CSV: {exc}") from exc

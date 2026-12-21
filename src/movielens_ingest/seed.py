@@ -17,7 +17,7 @@ import mysql.connector
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
-from movielens_ingest.profile_data import DataValidationError, profile_csvs
+from movielens_ingest.profile_data import DataValidationError, profile_csvs, _rows, MOVIE_HEADERS, RATING_HEADERS
 
 
 class SeedError(RuntimeError):
@@ -82,15 +82,13 @@ def _assert_targets_empty(mysql_connection, mongo_database) -> None:
 
 
 def _iter_movies(path: Path) -> Iterable[tuple[int, str]]:
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            yield int(row["movieId"]), row["title"]
+    for _, row in _rows(path, MOVIE_HEADERS):
+        yield int(row["movieId"]), row["title"]
 
 
 def _iter_ratings(path: Path) -> Iterable[tuple[int, int, float]]:
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            yield int(row["userId"]), int(row["movieId"]), float(row["rating"])
+    for _, row in _rows(path, RATING_HEADERS):
+        yield int(row["userId"]), int(row["movieId"]), float(row["rating"])
 
 
 def _batches(rows: Iterable, size: int):

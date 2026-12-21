@@ -88,11 +88,12 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         "status": "running",
         "started_at_utc": started_at,
     }
-    _write_json(config.run_dir / "state.json", state)
     spark_session = spark
     owns_spark = spark is None
     cached_frames = []
+    spark_shutdown_attempted = False
     try:
+        _write_json(config.run_dir / "state.json", state)
         metadata_before = read_ready_metadata(config)
         if metadata_before["dataset"] != config.dataset:
             raise PipelineError("ready dataset does not match the requested dataset")
@@ -169,7 +170,6 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             "format": "UTF-8 CSV with header; empty avg means NULL; RFC-style quoting",
         })
         _write_json(config.run_dir / "audit.json", independent)
-        _write_json(config.run_dir / "metrics.json", metrics)
         snapshots = {"movies": str(movies_path), "ratings": str(ratings_path)}
         state.update(
             status="success",
@@ -180,7 +180,16 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             unrated_movies=snapshot_counts["unrated_movies"],
             snapshots={"movies": "raw/movies", "ratings": "raw/ratings"},
         )
+        # Shutdown is part of the owned run and must finish before success publication.
+        if owns_spark:
+            spark_shutdown_attempted = True
+            for frame in cached_frames:
+                frame.unpersist()
+            cached_frames.clear()
+            spark_session.stop()
         _write_json(config.run_dir / "state.json", state)
+        # Authoritative success marker is published last, with no fallible work after it.
+        _write_json(config.run_dir / "metrics.json", metrics)
         return {
             "run_id": config.run_id,
             "dataset": config.dataset,
@@ -193,6 +202,9 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             "snapshots": snapshots,
         }
     except Exception as exc:
+        # Also covers a fault after an atomic metrics replace, before its caller returns.
+        (config.run_dir / "metrics.json").unlink(missing_ok=True)
+        (config.run_dir / "metrics.json.tmp").unlink(missing_ok=True)
         failed_at = _now()
         message = _failure_message(exc)
         state.update(status="failed", failed_at_utc=failed_at)
@@ -216,8 +228,12 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
                 frame.unpersist()
             except Exception:
                 pass
-        if owns_spark and spark_session is not None:
-            spark_session.stop()
+        if owns_spark and spark_session is not None and not spark_shutdown_attempted:
+            try:
+                spark_session.stop()
+            except Exception:
+                # A failure is already recorded; cleanup cannot replace it or publish success.
+                pass
 
 
 def main(argv: list[str] | None = None) -> int:

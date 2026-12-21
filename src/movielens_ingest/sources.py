@@ -1,11 +1,12 @@
 """Read-only adapters for the MySQL and MongoDB source databases."""
 from __future__ import annotations
 
+import json
 from urllib.parse import quote_plus
 
 import mysql.connector
 from pymongo import MongoClient
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import DataFrame, SparkSession, functions as F
 from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType
 
 from movielens_ingest.config import RunConfig
@@ -20,6 +21,29 @@ RATING_SCHEMA = StructType([
     StructField("movie_id", IntegerType(), True),
     StructField("rating", DoubleType(), True),
 ])
+
+
+# Keep BSON integer IDs as lossless strings until type/range checks have run.
+MONGO_RATING_SCHEMA = StructType([
+    StructField("user_id", StringType(), True),
+    StructField("movie_id", StringType(), True),
+    StructField("rating", DoubleType(), True),
+    StructField("_user_id_type", StringType(), True),
+    StructField("_movie_id_type", StringType(), True),
+])
+
+
+def normalize_mongo_ratings(raw: DataFrame) -> DataFrame:
+    invalid = F.lit(False)
+    for key in ("user_id", "movie_id"):
+        kind = F.col("_" + key + "_type")
+        value = F.col(key)
+        number = value.cast("decimal(38,0)")
+        invalid = invalid | kind.isNull() | (~kind.isin("int", "long")) | value.isNull() | (~value.rlike(r"^[0-9]+$")) | number.isNull() | (number < 1) | (number > 2147483647)
+    count = raw.filter(invalid).count()
+    if count:
+        raise SourceReadError(f"MongoDB contains {count} invalid integer ID row(s); no lossy cast permitted")
+    return raw.select(F.col("user_id").cast("int").alias("user_id"), F.col("movie_id").cast("int").alias("movie_id"), "rating")
 
 
 class SourceReadError(RuntimeError):
@@ -90,12 +114,17 @@ def read_ratings(spark: SparkSession, config: RunConfig) -> DataFrame:
         f"mongodb://{username}:{password}@{config.mongo_host}:{config.mongo_port}/"
         f"{database}?authSource={database}"
     )
-    return (
+    raw = (
         spark.read.format("mongodb")
         .option("connection.uri", uri)
         .option("database", config.mongo_database)
         .option("collection", "ratings")
         .option("mode", "PERMISSIVE")
-        .schema(RATING_SCHEMA)
+        .option("aggregation.pipeline", json.dumps([{"$addFields": {
+            "_user_id_type": {"$type": "$user_id"},
+            "_movie_id_type": {"$type": "$movie_id"},
+        }}]))
+        .schema(MONGO_RATING_SCHEMA)
         .load()
     )
+    return normalize_mongo_ratings(raw)
