@@ -15,6 +15,9 @@ RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/j
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
 RUN pip install --no-cache-dir .
+COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
+RUN chmod 0755 /usr/local/bin/bda501-entrypoint
 RUN mkdir -p /workspace/outputs && chmod 0777 /workspace/outputs
 WORKDIR /workspace
+ENTRYPOINT ["/usr/local/bin/bda501-entrypoint"]
 CMD ["python", "-c", "print('spark-job image ready')"]

@@ -17,6 +17,8 @@ venv/
 # Source dataset and generated run outputs
 data/raw/*
 !data/raw/.gitkeep
+# The full upstream README is fetched with the dataset; track its hash/license excerpt in source.json.
+data/manifests/upstream-README.txt
 outputs/*
 !outputs/.gitkeep
 

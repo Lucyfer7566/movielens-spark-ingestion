@@ -3,14 +3,14 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 COMPOSE_PROJECT="bda501-movielens"
-usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|smoke}'; }
+usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|download|profile|test --suite unit|integration|e2e|all|smoke}'; }
 if [[ "${1:-}" == "--project" ]]; then
   [[ $# -ge 3 ]] || { usage >&2; exit 2; }
   COMPOSE_PROJECT="$2"; shift 2
 fi
 cmd="${1:-}"; shift || true
 [[ "$COMPOSE_PROJECT" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]] || { echo 'Invalid Compose project name' >&2; exit 2; }
-compose() { docker compose --project-name "$COMPOSE_PROJECT" "$@"; }
+compose() { LOCAL_UID="$(id -u)" LOCAL_GID="$(id -g)" docker compose --project-name "$COMPOSE_PROJECT" "$@"; }
 case "$cmd" in
   init)
     if [[ -e .env ]]; then echo '.env already exists; refusing to overwrite' >&2; exit 2; fi
@@ -41,6 +41,34 @@ PY
   up) compose up -d --wait mysql mongo ;;
   status) compose ps ;;
   down) compose down ;;
+  download)
+    compose run --rm --no-deps -v "$ROOT/data:/workspace/data" spark-job \
+      python -m movielens_ingest.download_data --project-root /workspace
+    ;;
+  profile)
+    compose run --rm --no-deps -v "$ROOT/data:/workspace/data" spark-job \
+      python -m movielens_ingest.profile_data \
+      --movies /workspace/data/raw/movies.csv --ratings /workspace/data/raw/ratings.csv
+    ;;
+  test)
+    suite=unit
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --suite) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; suite="$2"; shift 2 ;;
+        *) echo "Unknown test option: $1" >&2; usage >&2; exit 2 ;;
+      esac
+    done
+    case "$suite" in
+      unit) test_path=tests/unit ;;
+      integration) test_path=tests/integration ;;
+      e2e) test_path=tests/e2e ;;
+      all) test_path=tests ;;
+      *) echo "Invalid test suite: $suite" >&2; exit 2 ;;
+    esac
+    compose run --rm --no-deps -e PYTHONPATH=/opt/app/src \
+      -v "$ROOT/src:/opt/app/src:ro" -v "$ROOT/tests:/workspace/tests:ro" \
+      spark-job python -m pytest -q -p no:cacheprovider "$test_path"
+    ;;
   smoke)
     compose run --rm --no-deps spark-job python -m movielens_ingest.smoke --phase probe
     compose run --rm spark-job python -m movielens_ingest.smoke --phase verify

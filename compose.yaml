@@ -47,8 +47,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    user: "0:0"
     image: bda501/movielens-spark:local
     environment:
+      LOCAL_UID: "${LOCAL_UID:-1000}"
+      LOCAL_GID: "${LOCAL_GID:-1000}"
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_DATABASE: ${MYSQL_DATABASE:?}
@@ -63,6 +66,8 @@ services:
       MONGO_SEED_PASSWORD: ${MONGO_SEED_PASSWORD:?}
       MONGO_READ_USER: ${MONGO_READ_USER:?}
       MONGO_READ_PASSWORD: ${MONGO_READ_PASSWORD:?}
+      HOME: /tmp
+      JAVA_TOOL_OPTIONS: -Duser.home=/tmp
     depends_on:
       mysql: {condition: service_healthy}
       mongo: {condition: service_healthy}

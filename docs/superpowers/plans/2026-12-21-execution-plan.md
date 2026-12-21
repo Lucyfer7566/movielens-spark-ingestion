@@ -112,11 +112,11 @@ movielens-spark-ingestion/
 
 **Files:** `scripts/download_data.py`, `scripts/profile_data.py`, `tests/fixtures/*`, `tests/unit/test_profile.py`; CLI `download/profile`. **Produces:** hai CSV và `data/manifests/source.json` có ID/hash/số đếm/các kiểm tra.
 
-- [ ] Viết test fail cho fixture: 3 phim, 3 rating, 1 phim chưa chấm; Unicode và title có dấu phẩy giữ nguyên. Test âm: ID `1.5`, null, rating `NaN`, 0, 5.5; khóa trùng, rating mồ côi và hai file rỗng phải fail. Danh mục có phim/rating rỗng phải pass.
-- [ ] Chạy `./project.sh test --suite unit` thấy fail đúng phần profile chưa có, sau đó implement parse/profile. Không chia dòng bằng dấu phẩy thủ công. Kiểm tiêu đề dài quá hợp đồng cũng được báo trước seed.
-- [ ] Thêm tải ZIP từ GroupLens bằng TLS hợp lệ; nếu lỗi certificate, giải quyết CA hoặc báo blocker, không dùng `-k`. Kiểm tên entry khi giải nén, chỉ lấy hai CSV/README; ghi hash ZIP, hash hai file, timestamp UTC, URL nguồn và thông tin license vào manifest, không bỏ qua README.
-- [ ] Chạy `download`, `profile`, rồi unit test lại PASS. Đối chiếu profile với tham chiếu 9.742/100.836/18 nếu hash trùng; nếu không trùng ghi khác biệt, không sửa số cho khớp.
-- [ ] Commit code, fixture và bản manifest tinh gọn không chứa máy/path riêng; **không commit CSV/ZIP gốc**. **Đạt:** dataset xác định được và bộ parser test pass.
+- [x] Viết test fixture: 3 phim, 3 rating, 1 phim chưa chấm; Unicode và title có dấu phẩy giữ nguyên. Test âm: ID `1.5`/rỗng/`null`, rating `NaN`, 0, 5.5; khóa trùng, rating mồ côi và hai file rỗng phải fail. Danh mục có phim/rating rỗng phải pass.
+- [x] Chạy `./project.sh test --suite unit` RED đúng do profile chưa có, sau đó implement parse/profile. Không chia dòng bằng dấu phẩy thủ công. Tiêu đề dài quá hợp đồng cũng được báo trước seed.
+- [x] Thêm tải ZIP từ GroupLens bằng HTTPS mặc định có kiểm TLS; kiểm entry ZIP, chỉ lấy hai CSV/README; ghi hash ZIP, hash hai file, timestamp UTC, URL và trích điều kiện license vào manifest. README upstream được lưu để tra điều kiện đầy đủ.
+- [x] Chạy `download`, `profile`, rồi unit test PASS. SHA-256 ZIP quan sát được trùng `696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436`; profile thật là 9.742/100.836/18.
+- [x] Tạo manifest không có đường dẫn máy; raw CSV nằm trong ignore. Commit code, fixture và provenance README/manifest, không commit CSV/ZIP gốc. **Đạt:** dataset xác định được và parser test pass.
 
 ### Task 4 — Seed kiểm soát và bằng chứng CSV → DB
 
