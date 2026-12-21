@@ -1,0 +1,345 @@
+$ ./project.sh init
+Created .env (0600) and project directories; secret values were not displayed.
+
+$ ./project.sh --project bda501-repro2 build
+time="2026-12-21T14:13:40+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+#0 building with "default" instance using docker driver
+
+#1 [spark-job internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.30kB done
+#1 DONE 0.0s
+
+#2 [spark-job internal] load metadata for docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+#2 DONE 0.0s
+
+#3 [spark-job internal] load .dockerignore
+#3 transferring context: 259B done
+#3 DONE 0.0s
+
+#4 [spark-job internal] load build context
+#4 DONE 0.0s
+
+#5 [spark-job  1/14] FROM docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+#5 resolve docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 0.0s done
+#5 DONE 0.0s
+
+#4 [spark-job internal] load build context
+#4 transferring context: 69.34kB done
+#4 DONE 0.0s
+
+#6 [spark-job  4/14] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
+#6 CACHED
+
+#7 [spark-job 10/14] RUN pip install --no-cache-dir .
+#7 CACHED
+
+#8 [spark-job 13/14] RUN mkdir -p /workspace/outputs && chmod 0777 /workspace/outputs
+#8 CACHED
+
+#9 [spark-job  9/14] COPY src/ ./src/
+#9 CACHED
+
+#10 [spark-job  8/14] COPY pyproject.toml README.md ./
+#10 CACHED
+
+#11 [spark-job  3/14] WORKDIR /opt/app
+#11 CACHED
+
+#12 [spark-job  2/14] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [spark-job 11/14] COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
+#13 CACHED
+
+#14 [spark-job  7/14] RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/jars -DincludeScope=runtime &&     test -s /opt/jars/mysql-connector-j-9.7.0.jar &&     find /opt/jars -maxdepth 1 -type f -name 'mongo-spark-connector_2.12-10.7.0.jar' | grep -q .
+#14 CACHED
+
+#15 [spark-job 12/14] RUN chmod 0755 /usr/local/bin/bda501-entrypoint
+#15 CACHED
+
+#16 [spark-job  5/14] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
+#16 CACHED
+
+#17 [spark-job  6/14] COPY docker/pom.xml /tmp/pom.xml
+#17 CACHED
+
+#18 [spark-job 14/14] WORKDIR /workspace
+#18 CACHED
+
+#19 [spark-job] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:83cea3c9211d1763a29264e7d3c1b77daa59bde7743d4d51697ae7ba5cc256f0 0.0s done
+#19 exporting config sha256:b885612320a5e89635df11ab253db8b11e4fbd9da2154cd510aca6e4f6e767f7 0.0s done
+#19 exporting attestation manifest sha256:8f06afaf47c65b2ac0cc7f41ec55989242f3b3ce7996ffc18b036a4f90d4565e 0.0s done
+#19 exporting manifest list sha256:7ff8b591add78d6f1846933e63771a912d2104a83518bd8c627d958ec33b5645
+#19 exporting manifest list sha256:7ff8b591add78d6f1846933e63771a912d2104a83518bd8c627d958ec33b5645 0.0s done
+#19 naming to docker.io/bda501/movielens-spark:local done
+#19 unpacking to docker.io/bda501/movielens-spark:local done
+#19 DONE 0.1s
+
+#20 [spark-job] resolving provenance for metadata file
+#20 DONE 0.0s
+ spark-job  Built
+
+$ ./project.sh --project bda501-repro2 up
+ Network bda501-repro2_project-net  Creating
+ Network bda501-repro2_project-net  Created
+ Volume bda501-repro2_mongo-data  Creating
+ Volume bda501-repro2_mongo-data  Created
+ Volume bda501-repro2_mysql-data  Creating
+ Volume bda501-repro2_mysql-data  Created
+ Container bda501-repro2-mongo-1  Creating
+ Container bda501-repro2-mysql-1  Creating
+ Container bda501-repro2-mysql-1  Created
+ Container bda501-repro2-mongo-1  Created
+ Container bda501-repro2-mysql-1  Starting
+ Container bda501-repro2-mongo-1  Starting
+ Container bda501-repro2-mysql-1  Started
+ Container bda501-repro2-mongo-1  Started
+ Container bda501-repro2-mongo-1  Waiting
+ Container bda501-repro2-mysql-1  Waiting
+ Container bda501-repro2-mongo-1  Healthy
+ Container bda501-repro2-mysql-1  Healthy
+
+$ ./project.sh --project bda501-repro2 download
+{
+  "archive_sha256": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "dataset": "MovieLens ml-latest-small",
+  "downloaded_at_utc": "2026-12-21T07:14:04.063930+00:00",
+  "files": {
+    "README.txt": {
+      "bytes": 8342,
+      "sha256": "63d22ac138e80fae37021797ed8e1b9424b5239dc576a137422adf783ae3f404"
+    },
+    "movies.csv": {
+      "bytes": 494431,
+      "rows": 9742,
+      "sha256": "5a5f32dd9bb3797b8e728a1b98958789d2b13f294a69fdfbc5727f8a9611aa07"
+    },
+    "ratings.csv": {
+      "bytes": 2483723,
+      "rows": 100836,
+      "sha256": "aa289ca83157595d0df6aea1be6a4ded676ddc4385472e8313a8ed9805352646"
+    }
+  },
+  "license_excerpt": "Usage License\n=============\n\nNeither the University of Minnesota nor any of the researchers involved can guarantee the correctness of the data, its suitability for any particular purpose, or the validity of results based on the use of the data set. The data set may be used for any research purposes under the following conditions:\n\n* The user may not state or imply any endorsement from the University of Minnesota or the GroupLens Research Group.\n* The user must acknowledge the use of the data set in publications resulting from the use of the data set (see below for citation information).\n* The user may redistribute the data set, including transformations, so long as it is distributed under these same license conditions.\n* The user may not use this information for any commercial or revenue-bearing purposes without first obtaining permission from a faculty member of the GroupLens Research Project at the University of Minnesota.\n* The executable software scripts are provided \"as is\" without warranty of any kind, either expressed or implied, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to the quality and performance of them is with you. Should the program prove defective, you assume the cost of all necessary servicing, repair or correction.\n\nIn no event shall the University of Minnesota, its affiliates or employees be liable to you for any damages arising out of the use or inability to use these programs (including but not limited to loss of data or data being rendered inaccurate).",
+  "profile": {
+    "distinct_users": 610,
+    "movies_rows": 9742,
+    "orphan_rating_rows": 0,
+    "rating_max": 5.0,
+    "rating_min": 0.5,
+    "ratings_rows": 100836,
+    "unique_movie_ids": 9742,
+    "unique_user_movie_pairs": 100836,
+    "unrated_movies": 18
+  },
+  "readme_file": "upstream-README.txt",
+  "source": "GroupLens",
+  "source_url": "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
+}
+
+$ ./project.sh --project bda501-repro2 profile
+{
+  "distinct_users": 610,
+  "movies_rows": 9742,
+  "orphan_rating_rows": 0,
+  "rating_max": 5.0,
+  "rating_min": 0.5,
+  "ratings_rows": 100836,
+  "unique_movie_ids": 9742,
+  "unique_user_movie_pairs": 100836,
+  "unrated_movies": 18
+}
+
+$ ./project.sh --project bda501-repro2 seed --dataset movielens
+ Container bda501-repro2-mongo-1  Running
+ Container bda501-repro2-mysql-1  Running
+{
+  "dataset": "movielens",
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "status": "ready"
+}
+
+$ ./project.sh --project bda501-repro2 run --dataset movielens --run-id repro-01
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/21 07:14:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+
+
+[Stage 4:>                                                          (0 + 1) / 1]
+
+
+
+[Stage 59:>                                                         (0 + 1) / 1]
+
+
+{
+  "dataset": "movielens",
+  "distinct_users": 610,
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "run_id": "repro-01",
+  "snapshots": {
+    "movies": "/workspace/outputs/repro-01/raw/movies",
+    "ratings": "/workspace/outputs/repro-01/raw/ratings"
+  },
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "status": "success",
+  "unrated_movies": 18
+}
+
+$ ./project.sh --project bda501-repro2 verify --run-id repro-01
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/21 07:14:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+[Stage 0:===========================================================(1 + 0) / 1]
+
+
+{
+  "status": "passed",
+  "checked_movies": 9742,
+  "total_ratings": 100836,
+  "unrated_movies": 18,
+  "sample_movies": [
+    {
+      "movie_id": 1,
+      "title": "Toy Story (1995)",
+      "rating_count": 215,
+      "avg_rating": 3.9209302325581397
+    },
+    {
+      "movie_id": 2,
+      "title": "Jumanji (1995)",
+      "rating_count": 110,
+      "avg_rating": 3.4318181818181817
+    },
+    {
+      "movie_id": 3,
+      "title": "Grumpier Old Men (1995)",
+      "rating_count": 52,
+      "avg_rating": 3.2596153846153846
+    },
+    {
+      "movie_id": 4,
+      "title": "Waiting to Exhale (1995)",
+      "rating_count": 7,
+      "avg_rating": 2.357142857142857
+    },
+    {
+      "movie_id": 5,
+      "title": "Father of the Bride Part II (1995)",
+      "rating_count": 49,
+      "avg_rating": 3.0714285714285716
+    },
+    {
+      "movie_id": 6,
+      "title": "Heat (1995)",
+      "rating_count": 102,
+      "avg_rating": 3.946078431372549
+    },
+    {
+      "movie_id": 7,
+      "title": "Sabrina (1995)",
+      "rating_count": 54,
+      "avg_rating": 3.185185185185185
+    },
+    {
+      "movie_id": 8,
+      "title": "Tom and Huck (1995)",
+      "rating_count": 8,
+      "avg_rating": 2.875
+    },
+    {
+      "movie_id": 9,
+      "title": "Sudden Death (1995)",
+      "rating_count": 16,
+      "avg_rating": 3.125
+    },
+    {
+      "movie_id": 1076,
+      "title": "Innocents, The (1961)",
+      "rating_count": 0,
+      "avg_rating": null
+    }
+  ],
+  "run_id": "repro-01",
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "raw_comparison": "all CSV–DB–Parquet values",
+  "rating_key_samples": [
+    [
+      1,
+      1,
+      4.0
+    ],
+    [
+      1,
+      3,
+      4.0
+    ],
+    [
+      1,
+      6,
+      4.0
+    ],
+    [
+      1,
+      47,
+      5.0
+    ],
+    [
+      1,
+      50,
+      5.0
+    ],
+    [
+      1,
+      70,
+      3.0
+    ],
+    [
+      1,
+      101,
+      5.0
+    ],
+    [
+      1,
+      110,
+      4.0
+    ],
+    [
+      1,
+      151,
+      5.0
+    ],
+    [
+      1,
+      157,
+      5.0
+    ]
+  ]
+}
+
+$ ./project.sh --project bda501-repro2 down
+ Container bda501-repro2-mongo-1  Stopping
+ Container bda501-repro2-mysql-1  Stopping
+ Container bda501-repro2-mongo-1  Stopped
+ Container bda501-repro2-mongo-1  Removing
+ Container bda501-repro2-mongo-1  Removed
+ Container bda501-repro2-mysql-1  Stopped
+ Container bda501-repro2-mysql-1  Removing
+ Container bda501-repro2-mysql-1  Removed
+ Network bda501-repro2_project-net  Removing
+ Network bda501-repro2_project-net  Removed

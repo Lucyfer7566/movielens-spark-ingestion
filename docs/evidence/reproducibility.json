@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "clone_path": "/home/ducna/.hermes/cache/scratch/bda501-repro-1797837220364756973",
+  "namespace": "bda501-repro2",
+  "run_id": "repro-01",
+  "compared_report_rows": 9742,
+  "cache": "Docker build layer cache reused; fresh clone, fresh secrets, fresh dataset download, fresh DB volumes and outputs",
+  "scope": "same Linux host only; not Windows/macOS or another member machine",
+  "code_commit": "f93ac5a3898652034db3fe2fa0afec54c7621d1f",
+  "host_output_write_delete": "passed",
+  "jar_download_during_ingest": false,
+  "volumes": "retained; containers stopped"
+}
