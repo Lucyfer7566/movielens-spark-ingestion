@@ -14,7 +14,7 @@ Nhóm 4 thành viên
 Giảng viên: [CẦN ĐIỀN] • Lớp/học kỳ: [CẦN ĐIỀN]
 
 Ngày hoàn thiện nội dung: 21/12/2026
-Run chuẩn: movielens-05 • Run lặp: movielens-06
+Run chuẩn: movielens-final-01 • Run lặp: movielens-final-02
 
 Tài liệu mô tả kết quả đã thực thi, không chỉ là đề xuất. Các trường hành chính chưa được cung cấp được giữ nguyên để nhóm điền trước khi nộp. Chưa đối chiếu rubric hoặc mẫu bìa riêng của giảng viên.
 ---PAGE---
@@ -60,7 +60,7 @@ Hình 1. Hai DB là nguồn nghiệp vụ của Spark; CSV không được mount
 
 MySQL và MongoDB chạy trên mạng Compose riêng, không publish cổng DB ra host. Seed-job có quyền ghi; spark-job chỉ có tài khoản đọc. File .env được tạo ngẫu nhiên, mode 0600 và Git ignored. Entry point tạo ánh xạ UID/GID host rồi hạ quyền trước khi chạy Python/Spark để output có thể được mở hoặc xóa trên host.
 
-Spark SQL JDBC đọc dữ liệu quan hệ thành DataFrame và cần driver DB trên classpath.[2] Dự án đặt Connector/J trong /opt/jars và khai báo driver rõ ràng. MongoDB Spark Connector batch dùng format mongodb, cấu hình database/collection và có thể nhận schema thay vì suy luận mẫu.[3] Dự án chọn schema tường minh để kiểm soát các cột dùng cho phép nối.
+Spark SQL JDBC đọc dữ liệu quan hệ thành DataFrame và cần driver DB trên classpath.[2] Dự án đặt Connector/J trong /opt/jars và khai báo driver rõ ràng. MongoDB Spark Connector batch dùng format mongodb, cấu hình database/collection và có thể nhận schema thay vì suy luận mẫu.[3] ID được đọc không mất thông tin, kiểm BSON int/long và miền INT trước cast; không để converter cắt phần thập phân. Dự án chọn schema tường minh để kiểm soát các cột dùng cho phép nối.
 
 | Thành phần | Runtime đã quan sát |
 |---|---|
@@ -100,7 +100,7 @@ Các lớp kiểm thử: unit cho profile/download/config/contracts/transforms/v
 
 | Quan sát | Kết quả sau sửa CSV |
 |---|---|
-| Unit | 56 passed |
+| Unit | 63 passed |
 | Integration | 5 passed, 1 skipped opt-in |
 | E2E | 4 passed |
 | MySQL dừng / MongoDB dừng | Đều exit 2, không success metrics mới |
@@ -111,10 +111,10 @@ Skip không được tính là pass: test partial seed chỉ chạy khi chủ đ
 
 Verifier còn được kiểm bằng báo cáo cố ý sửa avg hoặc title nhưng giữ nguyên counts. Các test phải phát hiện nội dung sai; vì vậy “đủ số dòng” không được dùng thay kiểm toán. Fixture được chạy trên namespace mới của acceptance, không dùng volume MovieLens để tạo giả bằng chứng pass.
 
-Quá trình chạy thật phát hiện hai lỗi mà fixture cũ chưa bao phủ: quote trong phim 7789 và trailing whitespace trong phim 27008. Mỗi lỗi có regression RED→GREEN trước khi chạy MovieLens lại; các run lỗi không được chọn làm chuẩn.
+Quá trình chạy thật phát hiện hai lỗi mà fixture cũ chưa bao phủ: quote trong phim 7789 và trailing whitespace trong phim 27008. Mỗi lỗi có regression RED→GREEN trước khi chạy MovieLens lại; các run lỗi không được chọn làm chuẩn. Review độc lập cuối phát hiện thêm ID Mongo bị cắt, marker success khi run lỗi và record CSV rỗng bị bỏ qua; bảy regression được quan sát fail trước sửa rồi pass. Success marker nay công bố sau shutdown và được thu hồi nếu terminal write lỗi.
 ---PAGE---
 # 6. Kết quả, đối chiếu và giới hạn
-Run chuẩn movielens-05 đã đọc trực tiếp hai DB. Code xử lý dữ liệu ở commit ac8a67c; các commit hồ sơ về sau không đổi kết quả đã đo. Run movielens-06 chạy lặp trên cùng nguồn, so theo khóa và avg abs_tol=1e-9, không so bytes Parquet/CSV hoặc thời gian.
+Run chuẩn movielens-final-01 đã đọc trực tiếp hai DB. Code xử lý dữ liệu ở commit 2297131; các commit hồ sơ về sau không đổi kết quả đã đo. Run movielens-final-02 chạy lặp trên cùng nguồn, so theo khóa và avg abs_tol=1e-9, không so bytes Parquet/CSV hoặc thời gian.
 
 | Đại lượng | CSV/profile | Spark snapshot/report |
 |---|---|---|
@@ -134,7 +134,7 @@ Các bất biến đều đạt: mỗi movie_id đúng một dòng; số report 
 
 Bảng ví dụ làm tròn chỉ để đọc; file kết quả lưu double đầy đủ. Evidence chứa mẫu cố định 10 phim gồm một phim chưa chấm, nhưng phép so thực tế kiểm đủ 9,742 phim và mọi rating. Trích dữ liệu chịu cùng điều kiện GroupLens.
 
-Clone sạch commit f93ac5a trên cùng Linux host, namespace bda501-repro2, tải dataset lại, dùng secrets/volumes/output mới và chạy đúng README thành công. Report repro-01 bằng run chuẩn theo giá trị; host ghi/xóa file output được. Docker layer cache được dùng lại, không gọi là build không cache.
+Clone sạch commit 5ab5e14 trên cùng Linux host, namespace bda501-repro-final, tải dataset lại, dùng secrets/volumes/output mới và chạy đúng README thành công. Report repro-01 bằng run chuẩn theo giá trị; host ghi/xóa file output được. Docker layer cache được dùng lại, không gọi là build không cache.
 
 Giới hạn: local[2], full batch, verifier collect về driver cho bộ nhỏ; không chứng minh scale-out, hiệu năng hoặc transaction xuyên DB. Chưa kiểm máy nhóm khác/Windows/macOS. Gói apt/build tooling chưa snapshot nên không đảm bảo build giống từng byte trong tương lai. Rubric và thông tin thành viên còn chờ nhóm cung cấp.
 ---PAGE---
@@ -149,6 +149,8 @@ Trước khi nộp, nhóm điền bốn họ tên/MSSV, giảng viên/lớp/họ
 
 Hồ sơ đi kèm: README chạy lại được; BaoCao.docx/PDF; slide 10 trang có speaker notes; demo/Q&A; evidence và release checklist. Remote GitHub chưa tạo/push vì cần người dùng duyệt tên và visibility. Nhánh local được giữ để người dùng review trước khi merge.
 
+Minor được hoãn: hardening cardinality/grammar metadata khi DB bị sửa thủ công; seeder tạo marker đúng và pipeline/verifier vẫn kiểm counts/source ID. Không coi marker là chữ ký xác thực nguồn độc hại.
+
 Kết luận không vượt evidence: không tuyên bố hệ thống production, không coi Docker là cluster và không suy luận ưu thế hiệu năng Spark từ thử nghiệm nhỏ.
 ---PAGE---
 # Phụ lục A — Chạy và kiểm tra
@@ -161,7 +163,7 @@ Cài môi trường theo README. Để chạy lại trên nguồn MovieLens đã
 ./project.sh down
 ```
 
-Kiểm trước demo: Docker hoạt động, hai DB healthy, source ready đúng manifest, output ID chưa tồn tại. Cho xem counts/schema ở hai nguồn; chạy job; mở metrics, report và phim id 1076 có count 0/avg NULL. Nếu live lỗi, trình bày evidence movielens-05 và nói rõ đó là kết quả đã lưu, không gọi là run live vừa thành công.
+Kiểm trước demo: Docker hoạt động, hai DB healthy, source ready đúng manifest, output ID chưa tồn tại. Cho xem counts/schema ở hai nguồn; chạy job; mở metrics, report và phim id 1076 có count 0/avg NULL. Nếu live lỗi, trình bày evidence movielens-final-01 và nói rõ đó là kết quả đã lưu, không gọi là run live vừa thành công.
 
 Để seed fixture và chạy tests, dùng Compose project mới; không trỏ tests vào MovieLens vì tests có sửa rồi khôi phục markers. Run ID lỗi vẫn được giữ; thay ID, không xóa evidence chỉ để chạy lại. Quy trình clone sạch và cách phục hồi seed dở dang nằm trong docs/reproducibility.md và docs/seed-recovery.md.
 
@@ -172,9 +174,9 @@ Kiểm trước demo: Docker hoạt động, hai DB healthy, source ready đúng
 
 Trích dẫn học thuật dữ liệu: F. Maxwell Harper, Joseph A. Konstan (2015), The MovieLens Datasets: History and Context, ACM Transactions on Interactive Intelligent Systems 5(4), Article 19. DOI 10.1145/2827872.
 
-Điều kiện đầy đủ: data/manifests/upstream-README.txt sau download; excerpt gốc ở docs/evidence/movielens-05/source.json. Dùng nghiên cứu, ghi nhận tác giả, không hàm ý bảo trợ; phân phối bản biến đổi phải giữ điều kiện, dùng thương mại phải xin phép theo README. Đây là tóm tắt vận hành, không thay văn bản nguồn.
+Điều kiện đầy đủ: data/manifests/upstream-README.txt sau download; excerpt gốc ở docs/evidence/movielens-final-01/source.json. Dùng nghiên cứu, ghi nhận tác giả, không hàm ý bảo trợ; phân phối bản biến đổi phải giữ điều kiện, dùng thương mại phải xin phép theo README. Đây là tóm tắt vận hành, không thay văn bản nguồn.
 
-Bằng chứng nội bộ: docs/evidence/movielens-05/metrics.json, verification.json, source.json; docs/evidence/accepted-run.json; docs/evidence/fixture/test-summary.json; docs/evidence/reproducibility.json. Các số liệu kết quả trong báo cáo lấy trực tiếp từ bộ evidence này.
+Bằng chứng nội bộ: docs/evidence/movielens-final-01/metrics.json, verification.json, source.json; docs/evidence/accepted-run.json; docs/evidence/fixture/test-summary.json; docs/evidence/reproducibility.json. Các số liệu kết quả trong báo cáo lấy trực tiếp từ bộ evidence này.
 
 Sources:
 [1] https://grouplens.org/datasets/movielens/latest

@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "accepted_run_id": "movielens-final-01",
+  "logic_commit": "2297131cbb6af98ce6fb699d99c9c8f8496e9980",
+  "suite_passes": 72,
+  "suite_skipped": 1,
+  "partial_seed_separate": "1 passed",
+  "report_pages": 9,
+  "slides": 10,
+  "review": "3 Important reproduced RED\u2192GREEN; no Critical; 1 metadata-hardening Minor deferred",
+  "repro_namespace": "bda501-repro-final",
+  "scope": "technical scope complete; names/student IDs/rubric and other-host checks remain user handoff items; no merge/push"
+}

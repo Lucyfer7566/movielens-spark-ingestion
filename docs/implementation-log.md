@@ -52,3 +52,11 @@ Append one dated entry per task. Record commands and observed outcomes; never su
 - Ruling: Mongo source IDs must have BSON int/long type, not double/string IDs even if display looks integral — matches seeded schema and rejects fractional conversion before cast — cost if wrong: a separate source storing whole-valued doubles needs an explicit normalization contract, not silent conversion.
 - Final review declined-to-judge rulings and costs are recorded exhaustively in docs/review/final-review.md. Runtime logic changed, so original movielens-05/06 evidence is historical; final accepted runs and documents will be regenerated from the fixed commit before completion.
 
+### Final acceptance and handoff
+
+- Final runtime logic commit 2297131. Fresh fixture acceptance created bda501-test-1797839387576567316, seeded empty volumes, observed 63 unit + 5 integration + 4 E2E passes, 1 opt-in skip; both real DB outage tests passed and secret scan passed. Separate bda501-partial-final run: 1 passed; namespace stopped without volume deletion.
+- Accepted movielens-final-01 and repeat movielens-final-02 both verified all 9,742 movies and 100,836 rating values CSV–DB–Parquet/report; 610 users and 18 unrated movies retained. Logical reports match within 1e-9. Older 05/06 evidence is historical, not the accepted run after review fixes.
+- Rehearsed demo-final-01 in bda501-demo, verified and stopped. Fresh clone from 5ab5e14 in bda501-repro-final downloaded again, used fresh secrets/volumes/outputs and matched final accepted values; cache reused explicitly, host output write/delete passed.
+- Regenerated DOCX→PDF (9 pages), PPTX→PDF (10 slides, all notes present); read back run IDs/counts, checked DOCX health and all final rasterized pages/slides. No blocking layout defect found. Metadata-hardening Minor remains explicitly deferred in review, report and rulings.
+- Final decisions and costs: docs/rulings.md. Branch kept local; no remote/merge/push. Administrative names/student IDs/rubric and testing on another member's machine remain handoff work, not claimed as verified.
+

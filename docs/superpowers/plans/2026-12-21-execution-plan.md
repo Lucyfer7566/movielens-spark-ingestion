@@ -1,6 +1,6 @@
 # MovieLens Spark Ingestion — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Một người thực thi; một reviewer độc lập rà cuối. Không chờ nhóm chia việc.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking. Một người thực thi; một reviewer độc lập rà cuối. Không chờ nhóm chia việc.
 
 **Goal:** Hoàn thành và kiểm chứng đồ án «Ingest data from MySQL, MongoDB to Spark», gồm code chạy bằng Compose, báo cáo Word/PDF, PPTX và hướng dẫn demo.
 
@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/project-spec.md` là nguồn quyết định; bản đề xuất trước tại `/home/ducna/projects/bigdata/docs/superpowers/plans/2026-12-06-bda501-mysql-mongodb-spark.md` là bối cảnh. Không thay bản đề xuất cũ khi thực hiện plan này.
 
-**Trạng thái:** Chờ người dùng duyệt. Đã tạo hai tài liệu đặc tả/plan, chưa build image, tải dữ liệu hay triển khai pipeline.
+**Trạng thái:** Đã thực thi và kiểm chứng phạm vi kỹ thuật; xem docs/release-checklist.md và docs/evidence/release-summary.json. Giữ lịch sử đề xuất dưới đây làm bối cảnh.
 
 ## 0. Cách đọc và quyền thực hiện
 
@@ -131,93 +131,93 @@ movielens-spark-ingestion/
 
 **Files:** `src/movielens_ingest/{config,contracts,sources,pipeline}.py`, `tests/unit/test_config.py`, `tests/integration/test_ingest.py`; CLI `run`.
 
-- [ ] Viết test fail cho run ID sai/path traversal, ID đã dùng, metadata hai nguồn không khớp, dữ liệu rỗng trái hợp đồng, duplicate/orphan sau đọc. Hợp lệ: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`; không chứa separator, không ghi đè output cũ.
-- [ ] Implement readers JDBC/Mongo và explicit schema; đọc metadata ready, ghi Parquet hai nguồn rồi đọc snapshot lại để dùng các bước sau. Kiểm hợp đồng trên bản đã đọc, không tin index DB thay cho validation. Đếm trường null do cast/parse thay vì làm mất dòng. Từ chối nguồn thay manifest giữa lúc đo; nguồn không được ghi trong bài demo.
-- [ ] Khi reserve run-dir thành công, tạo trạng thái running; bắt lỗi ghi failure log đã che credentials, exit khác 0. Không tạo success metrics trước kiểm chứng. Mọi output trong đúng run-dir; run tồn tại từ chối trước đọc DB.
-- [ ] Chạy integration fixture: xác nhận count và toàn bộ dữ liệu Parquet bằng nguồn; container không có raw mount. Hai snapshot có thể đọc lại độc lập. Giữ record order không phải điều kiện.
-- [ ] Commit `feat: ingest two databases into validated run snapshots`. **Đạt:** có snapshot đúng dữ liệu và lỗi không bị báo thành công.
+- [x] Viết test fail cho run ID sai/path traversal, ID đã dùng, metadata hai nguồn không khớp, dữ liệu rỗng trái hợp đồng, duplicate/orphan sau đọc. Hợp lệ: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`; không chứa separator, không ghi đè output cũ.
+- [x] Implement readers JDBC/Mongo và explicit schema; đọc metadata ready, ghi Parquet hai nguồn rồi đọc snapshot lại để dùng các bước sau. Kiểm hợp đồng trên bản đã đọc, không tin index DB thay cho validation. Đếm trường null do cast/parse thay vì làm mất dòng. Từ chối nguồn thay manifest giữa lúc đo; nguồn không được ghi trong bài demo.
+- [x] Khi reserve run-dir thành công, tạo trạng thái running; bắt lỗi ghi failure log đã che credentials, exit khác 0. Không tạo success metrics trước kiểm chứng. Mọi output trong đúng run-dir; run tồn tại từ chối trước đọc DB.
+- [x] Chạy integration fixture: xác nhận count và toàn bộ dữ liệu Parquet bằng nguồn; container không có raw mount. Hai snapshot có thể đọc lại độc lập. Giữ record order không phải điều kiện.
+- [x] Commit `feat: ingest two databases into validated run snapshots`. **Đạt:** có snapshot đúng dữ liệu và lỗi không bị báo thành công.
 
 ### Task 6 — Tổng hợp báo cáo và bộ kiểm toán độc lập
 
 **Files:** `src/movielens_ingest/transforms.py`, `scripts/verify_run.py`, `tests/unit/test_transforms.py`, `tests/unit/test_verifier.py`; hoàn tất `pipeline.py`, CLI `verify`.
 
-- [ ] Viết fixture test fail: kết quả theo `(movie_id,count,avg)` đúng `[(1,2,4.5),(2,1,2.5),(3,0,None)]`; bảo toàn title; nhóm không rating giữ NULL; toàn ratings rỗng vẫn giữ danh mục.
-- [ ] Implement `aggregate_ratings`, `build_report`; group trước LEFT JOIN; report bốn cột. Kiểm số dòng, uniqueness, tổng count và khoảng điểm. CSV có header; avg trống là NULL; manifest mô tả schema và format.
-- [ ] Viết verifier độc lập dùng CSV module/Python chuẩn, không gọi lại hàm Spark để tạo expected. Đối chiếu đầy đủ report nhỏ và mẫu cố định tối đa 10 movie IDs của MovieLens gồm ít nhất một phim chưa chấm. Kiểm title/count/avg với `abs_tol=1e-9`; mẫu ratings theo cặp khóa cố định so CSV–DB–Parquet. Đối chiếu raw có thể dùng PyArrow trong môi trường test, không bắt host cài thư viện.
-- [ ] Test verifier phải phát hiện report sai avg/title dù counts toàn cục không đổi. Đọc lại output report trước khi đánh dấu success, ghi metrics cuối gồm source ID/versions/timestamp/các số đếm và kiểm tra.
-- [ ] Chạy unit + integration fixture PASS, commit `feat: produce audited per-movie report and run metrics`. **Đạt:** counts và nội dung có kiểm tra độc lập.
+- [x] Viết fixture test fail: kết quả theo `(movie_id,count,avg)` đúng `[(1,2,4.5),(2,1,2.5),(3,0,None)]`; bảo toàn title; nhóm không rating giữ NULL; toàn ratings rỗng vẫn giữ danh mục.
+- [x] Implement `aggregate_ratings`, `build_report`; group trước LEFT JOIN; report bốn cột. Kiểm số dòng, uniqueness, tổng count và khoảng điểm. CSV có header; avg trống là NULL; manifest mô tả schema và format.
+- [x] Viết verifier độc lập dùng CSV module/Python chuẩn, không gọi lại hàm Spark để tạo expected. Đối chiếu đầy đủ report nhỏ và mẫu cố định tối đa 10 movie IDs của MovieLens gồm ít nhất một phim chưa chấm. Kiểm title/count/avg với `abs_tol=1e-9`; mẫu ratings theo cặp khóa cố định so CSV–DB–Parquet. Đối chiếu raw có thể dùng PyArrow trong môi trường test, không bắt host cài thư viện.
+- [x] Test verifier phải phát hiện report sai avg/title dù counts toàn cục không đổi. Đọc lại output report trước khi đánh dấu success, ghi metrics cuối gồm source ID/versions/timestamp/các số đếm và kiểm tra.
+- [x] Chạy unit + integration fixture PASS, commit `feat: produce audited per-movie report and run metrics`. **Đạt:** counts và nội dung có kiểm tra độc lập.
 
 ### Task 7 — E2E và các trường hợp lỗi bắt buộc
 
 **Files:** `tests/e2e/test_pipeline.py`, `docs/evidence/fixture/`, bổ sung log/test command. **Phụ thuộc:** Task 2–6.
 
-- [ ] Chạy fixture qua seed → hai DB → Spark → report; xác nhận 3/3/1 và expected ba dòng, lưu test result.
-- [ ] Trong namespace test riêng: dừng từng DB lần lượt, test credential sai, metadata chưa ready, run ID cũ. Mong đợi exit khác 0, không success metrics mới và không làm thay đổi run thành công cũ. Bật lại đúng DB sau test.
-- [ ] Chạy toàn suite: `./project.sh test --suite all`. Kiểm test không xóa volume môi trường MovieLens, không dùng dữ liệu đã seed trước để pass giả. Quét log tìm secret bằng script kiểm không in giá trị bí mật.
-- [ ] Ghi tổng test thực tế và câu lệnh; không ghi số PASS dự kiến. Commit `test: cover end-to-end ingestion and failure modes`. **Đạt:** đủ happy/negative path, logs không rò secret.
+- [x] Chạy fixture qua seed → hai DB → Spark → report; xác nhận 3/3/1 và expected ba dòng, lưu test result.
+- [x] Trong namespace test riêng: dừng từng DB lần lượt, test credential sai, metadata chưa ready, run ID cũ. Mong đợi exit khác 0, không success metrics mới và không làm thay đổi run thành công cũ. Bật lại đúng DB sau test.
+- [x] Chạy toàn suite: `./project.sh test --suite all`. Kiểm test không xóa volume môi trường MovieLens, không dùng dữ liệu đã seed trước để pass giả. Quét log tìm secret bằng script kiểm không in giá trị bí mật.
+- [x] Ghi tổng test thực tế và câu lệnh; không ghi số PASS dự kiến. Commit `test: cover end-to-end ingestion and failure modes`. **Đạt:** đủ happy/negative path, logs không rò secret.
 
 ### Task 8 — Run MovieLens và chốt evidence chuẩn
 
 **Files:** `docs/evidence/<accepted-run-id>/*`, output ignored. **Consumes:** downloaded data/manifest và code đã test.
 
-- [ ] Dùng namespace MovieLens riêng; seed vào DB trống; lưu source counts và manifest ID.
-- [ ] Chạy `./project.sh run --dataset movielens --run-id movielens-01`, rồi `./project.sh verify --run-id movielens-01`. Job ingest không được cấp raw CSV; verifier riêng có thể đọc CSV để đối chiếu.
-- [ ] Nếu đúng ZIP tham chiếu, xác minh 9.742 report rows, 100.836 lượt cộng dồn, 18 phim chưa chấm. Đối chiếu mẫu values và tất cả invariants, ghi observed chứ không thay output bằng expected.
-- [ ] Chạy ingest lần hai ID `movielens-02` trên cùng nguồn bất biến. So report theo movie_id, count/title exact, avg tolerance; không so bytes/metadata. Nếu sai, debug trước làm bản cuối hồ sơ.
-- [ ] Chọn một run làm `accepted-run-id`; evidence gồm source profile, version/digest, counts, metrics, test summary và verification summary. Lưu code commit đã chạy; chưa dùng final commit hash để tránh vòng lặp self-reference. Chỉ lưu trích dữ liệu khi phù hợp README/license, không copy cả dataset vào Git.
-- [ ] Commit `test: record verified MovieLens run evidence`. **Đạt:** có run thật và tái chạy nhất quán, đủ số liệu cho hồ sơ.
+- [x] Dùng namespace MovieLens riêng; seed vào DB trống; lưu source counts và manifest ID.
+- [x] Chạy `./project.sh run --dataset movielens --run-id movielens-01`, rồi `./project.sh verify --run-id movielens-01`. Job ingest không được cấp raw CSV; verifier riêng có thể đọc CSV để đối chiếu.
+- [x] Nếu đúng ZIP tham chiếu, xác minh 9.742 report rows, 100.836 lượt cộng dồn, 18 phim chưa chấm. Đối chiếu mẫu values và tất cả invariants, ghi observed chứ không thay output bằng expected.
+- [x] Chạy ingest lần hai ID `movielens-02` trên cùng nguồn bất biến. So report theo movie_id, count/title exact, avg tolerance; không so bytes/metadata. Nếu sai, debug trước làm bản cuối hồ sơ.
+- [x] Chọn một run làm `accepted-run-id`; evidence gồm source profile, version/digest, counts, metrics, test summary và verification summary. Lưu code commit đã chạy; chưa dùng final commit hash để tránh vòng lặp self-reference. Chỉ lưu trích dữ liệu khi phù hợp README/license, không copy cả dataset vào Git.
+- [x] Commit `test: record verified MovieLens run evidence`. **Đạt:** có run thật và tái chạy nhất quán, đủ số liệu cho hồ sơ.
 
 ### Task 9 — README và tái lập từ clone sạch
 
 **Files:** `README.md`, `docs/reproducibility.md`, evidence reproduction. **Phụ thuộc:** Task 8.
 
-- [ ] Viết README tiếng Việt: yêu cầu, nguồn, init/build/up/download/profile/seed/run/verify/test/down, output, chính sách seed/run-id, lỗi phổ biến, phạm vi và license nguồn. Không hướng dẫn Docker nhập môn dài; đưa lệnh copyable đã thử.
-- [ ] Commit phần cần clone trước; clone local sang thư mục scratch riêng và namespace `bda501-repro`; không dùng volume hoặc output cũ. Dataset tải lại/đối chiếu hash; image có thể tái dùng cùng digest nhưng ghi rõ cache được tái dùng, không gọi đó là kiểm thử build hoàn toàn không cache.
-- [ ] Chạy đúng README từ đầu đến report, verify và so kết quả MovieLens, xác nhận host mở/xóa file output được. Kiểm JAR không tải lúc ingest. Không sửa project chính để làm clone pass.
-- [ ] Ghi giới hạn «clone sạch trên cùng host», không nói đã kiểm Windows/macOS hay máy nhóm khác. Dừng containers namespace repro; xóa test volume chỉ khi xác nhận nó do lần test này tạo và không dùng chung, nếu không giữ nguyên và ghi log.
-- [ ] Commit `docs: add verified setup and reproducibility guide`. **Đạt:** tái lập đúng bằng instructions, không phụ thuộc runtime host ngoài Docker/shell.
+- [x] Viết README tiếng Việt: yêu cầu, nguồn, init/build/up/download/profile/seed/run/verify/test/down, output, chính sách seed/run-id, lỗi phổ biến, phạm vi và license nguồn. Không hướng dẫn Docker nhập môn dài; đưa lệnh copyable đã thử.
+- [x] Commit phần cần clone trước; clone local sang thư mục scratch riêng và namespace `bda501-repro`; không dùng volume hoặc output cũ. Dataset tải lại/đối chiếu hash; image có thể tái dùng cùng digest nhưng ghi rõ cache được tái dùng, không gọi đó là kiểm thử build hoàn toàn không cache.
+- [x] Chạy đúng README từ đầu đến report, verify và so kết quả MovieLens, xác nhận host mở/xóa file output được. Kiểm JAR không tải lúc ingest. Không sửa project chính để làm clone pass.
+- [x] Ghi giới hạn «clone sạch trên cùng host», không nói đã kiểm Windows/macOS hay máy nhóm khác. Dừng containers namespace repro; xóa test volume chỉ khi xác nhận nó do lần test này tạo và không dùng chung, nếu không giữ nguyên và ghi log.
+- [x] Commit `docs: add verified setup and reproducibility guide`. **Đạt:** tái lập đúng bằng instructions, không phụ thuộc runtime host ngoài Docker/shell.
 
 ### Task 10 — Báo cáo Word/PDF hoàn chỉnh
 
 **Files:** `docs/report/BaoCao.md`, `tools/documents/build_report.py`, `docs/report/BaoCao.docx`, `docs/report/BaoCao.pdf`, sơ đồ dùng chung. **Consumes:** accepted-run evidence, không chỉ plan.
 
-- [ ] Chuẩn bị venv documents tách biệt theo skill Office, có python-docx; dùng LibreOffice host và Poppler để render. Không cài package vào Python Hermes/Hadoop. Ghi requirements để tái tạo hồ sơ.
-- [ ] Viết bản nội dung tiếng Việt có 7 phần: (1) lý do/mục tiêu/phạm vi; (2) dữ liệu và hợp đồng; (3) kiến trúc và công nghệ; (4) quy trình triển khai hai connector; (5) thiết kế test; (6) kết quả/đối chiếu/giới hạn; (7) kết luận và hướng phát triển. Phụ lục lệnh chạy, tài liệu tham khảo, quy định nguồn.
-- [ ] Bảng kết quả lấy trực tiếp từ accepted evidence; phân biệt source profile và quan sát Spark. Chèn sơ đồ luồng, bảng schema, fixture, CSV–DB–Parquet counts, negative test summary và tái lập. Không suy luận phim hay hơn hay Spark nhanh hơn.
-- [ ] Tạo DOCX có heading, caption, bảng, số trang, bìa placeholder nhóm 4 người rõ ràng. Không bịa họ tên/MSSV/giảng viên. Nội dung hoàn chỉnh kể cả khi metadata hành chính chưa được cung cấp.
-- [ ] Export PDF bằng LibreOffice; readback DOCX/PDF để so bảng/tiêu đề/số liệu; render kiểm từng trang về font tiếng Việt, bảng tràn và page break. Sửa rồi render lại; không dùng một PDF viết lại khác nội dung DOCX.
-- [ ] Commit `docs: add verified final report in Word and PDF`. **Đạt:** cả hai mở/đọc được, cùng nội dung và run ID; placeholder hành chính được liệt kê riêng cho người dùng.
+- [x] Chuẩn bị venv documents tách biệt theo skill Office, có python-docx; dùng LibreOffice host và Poppler để render. Không cài package vào Python Hermes/Hadoop. Ghi requirements để tái tạo hồ sơ.
+- [x] Viết bản nội dung tiếng Việt có 7 phần: (1) lý do/mục tiêu/phạm vi; (2) dữ liệu và hợp đồng; (3) kiến trúc và công nghệ; (4) quy trình triển khai hai connector; (5) thiết kế test; (6) kết quả/đối chiếu/giới hạn; (7) kết luận và hướng phát triển. Phụ lục lệnh chạy, tài liệu tham khảo, quy định nguồn.
+- [x] Bảng kết quả lấy trực tiếp từ accepted evidence; phân biệt source profile và quan sát Spark. Chèn sơ đồ luồng, bảng schema, fixture, CSV–DB–Parquet counts, negative test summary và tái lập. Không suy luận phim hay hơn hay Spark nhanh hơn.
+- [x] Tạo DOCX có heading, caption, bảng, số trang, bìa placeholder nhóm 4 người rõ ràng. Không bịa họ tên/MSSV/giảng viên. Nội dung hoàn chỉnh kể cả khi metadata hành chính chưa được cung cấp.
+- [x] Export PDF bằng LibreOffice; readback DOCX/PDF để so bảng/tiêu đề/số liệu; render kiểm từng trang về font tiếng Việt, bảng tràn và page break. Sửa rồi render lại; không dùng một PDF viết lại khác nội dung DOCX.
+- [x] Commit `docs: add verified final report in Word and PDF`. **Đạt:** cả hai mở/đọc được, cùng nội dung và run ID; placeholder hành chính được liệt kê riêng cho người dùng.
 
 ### Task 11 — PPTX, speaker notes và kịch bản demo
 
 **Files:** `docs/slides/{outline.md,ThuyetTrinh.pptx}`, `tools/documents/build_slides.py`, `docs/demo/{demo.md,qa.md}`.
 
-- [ ] Chốt 10 slide: đề tài/mục tiêu; lý do chọn MovieLens; phạm vi; dataset/schema; kiến trúc; cách đọc JDBC/Mongo; kiểm chứng dữ liệu; kết quả run thật; demo/tái lập; kết luận/giới hạn. Không lấp slide bằng code dài hay Docker tutorial.
-- [ ] Tạo PPTX bằng python-pptx, sơ đồ/biểu bảng dùng cùng evidence với Word; speaker notes cho từng slide. Thống nhất font/layout, biểu đồ chỉ mô tả kết quả ingestion, không tạo bảng xếp hạng gây mở rộng phạm vi.
-- [ ] Viết `demo.md`: cho xem hai nguồn → chạy ingest ID mới → mở report/metrics → chỉ phim chưa chấm; có kiểm tra trước demo và đường dùng evidence nếu live lỗi. Viết `qa.md` cho ít nhất 8 câu: vì sao hai DB, vì sao Spark, local có gì giới hạn, seed so với ingest, NULL, duplicate/orphan, số lượng so với nội dung, cách tái lập.
-- [ ] Export slides ra PDF/ảnh để kiểm **toàn bộ slide**; sửa chữ tràn, màu, biểu đồ và nguồn. Đọc lại PPTX/notes, đối chiếu các con số với accepted run. Chạy thử lệnh demo trong namespace demo riêng; không đụng output accepted run.
-- [ ] Commit `docs: add presentation speaker notes and tested demo`. **Đạt:** PPTX chỉnh sửa được, có notes, slide không lỗi bố cục, demo có bằng chứng chạy thật.
+- [x] Chốt 10 slide: đề tài/mục tiêu; lý do chọn MovieLens; phạm vi; dataset/schema; kiến trúc; cách đọc JDBC/Mongo; kiểm chứng dữ liệu; kết quả run thật; demo/tái lập; kết luận/giới hạn. Không lấp slide bằng code dài hay Docker tutorial.
+- [x] Tạo PPTX bằng python-pptx, sơ đồ/biểu bảng dùng cùng evidence với Word; speaker notes cho từng slide. Thống nhất font/layout, biểu đồ chỉ mô tả kết quả ingestion, không tạo bảng xếp hạng gây mở rộng phạm vi.
+- [x] Viết `demo.md`: cho xem hai nguồn → chạy ingest ID mới → mở report/metrics → chỉ phim chưa chấm; có kiểm tra trước demo và đường dùng evidence nếu live lỗi. Viết `qa.md` cho ít nhất 8 câu: vì sao hai DB, vì sao Spark, local có gì giới hạn, seed so với ingest, NULL, duplicate/orphan, số lượng so với nội dung, cách tái lập.
+- [x] Export slides ra PDF/ảnh để kiểm **toàn bộ slide**; sửa chữ tràn, màu, biểu đồ và nguồn. Đọc lại PPTX/notes, đối chiếu các con số với accepted run. Chạy thử lệnh demo trong namespace demo riêng; không đụng output accepted run.
+- [x] Commit `docs: add presentation speaker notes and tested demo`. **Đạt:** PPTX chỉnh sửa được, có notes, slide không lỗi bố cục, demo có bằng chứng chạy thật.
 
 ### Task 12 — Review cuối và đóng gói Git
 
 **Files:** code/test cần sửa, `docs/implementation-log.md`, `docs/release-checklist.md`.
 
-- [ ] Reviewer độc lập đọc spec, diff, test logs, README và hồ sơ; tập trung Review Focus. Không cho reviewer thay đổi phạm vi. Phân loại finding; sửa lỗi correctness/security/blocker bằng test RED → GREEN và chạy lại suite.
-- [ ] Nếu code xử lý dữ liệu đổi, chạy lại accepted MovieLens và cập nhật evidence/report/slides tương ứng trước chốt. Không giữ số liệu từ code cũ sau khi sửa logic.
-- [ ] Rà `git status`, tracked files và secret patterns; chắc không chứa `.env`, raw data, volumes, venv, full outputs hoặc thông tin đăng nhập. Kiểm file DOCX/PDF/PPTX được tracked và kích thước phù hợp; tránh generated artifacts không cần thiết.
-- [ ] Ghi release checklist PASS/BLOCKED cho test, connectors, MovieLens, independent verifier, clean clone, DOCX/PDF/PPTX render, demo và Git hygiene. Ghi rõ việc chưa kiểm trên máy thành viên và placeholder hành chính còn thiếu.
-- [ ] Commit local phần cuối; báo đường dẫn artifact, commit, lệnh chạy, kết quả thật và giới hạn. Chuẩn bị hướng dẫn tạo private remote/push nhưng **chờ người dùng duyệt tên/visibility trước**. Không tự merge nhánh hay push khi chưa có yêu cầu.
+- [x] Reviewer độc lập đọc spec, diff, test logs, README và hồ sơ; tập trung Review Focus. Không cho reviewer thay đổi phạm vi. Phân loại finding; sửa lỗi correctness/security/blocker bằng test RED → GREEN và chạy lại suite.
+- [x] Nếu code xử lý dữ liệu đổi, chạy lại accepted MovieLens và cập nhật evidence/report/slides tương ứng trước chốt. Không giữ số liệu từ code cũ sau khi sửa logic.
+- [x] Rà `git status`, tracked files và secret patterns; chắc không chứa `.env`, raw data, volumes, venv, full outputs hoặc thông tin đăng nhập. Kiểm file DOCX/PDF/PPTX được tracked và kích thước phù hợp; tránh generated artifacts không cần thiết.
+- [x] Ghi release checklist PASS/BLOCKED cho test, connectors, MovieLens, independent verifier, clean clone, DOCX/PDF/PPTX render, demo và Git hygiene. Ghi rõ việc chưa kiểm trên máy thành viên và placeholder hành chính còn thiếu.
+- [x] Commit local phần cuối; báo đường dẫn artifact, commit, lệnh chạy, kết quả thật và giới hạn. Chuẩn bị hướng dẫn tạo private remote/push nhưng **chờ người dùng duyệt tên/visibility trước**. Không tự merge nhánh hay push khi chưa có yêu cầu.
 
 ## 3. Tiêu chí duyệt và Definition of Done
 
 Người dùng duyệt plan này nghĩa là cho phép assistant tạo code/test/hồ sơ trong repository mới, build/pull image, chạy container và lưu dữ liệu/output thuộc project, commit local. Không bao gồm xóa dữ liệu không thuộc project, publish hoặc push remote.
 
-- [ ] Code đọc hai DB thật qua đúng connector, không đọc CSV thay nguồn.
-- [ ] Fixture, negative tests và E2E đạt; nội dung được đối chiếu, không chỉ đếm.
-- [ ] Có accepted MovieLens run, source manifest và reproduction evidence.
-- [ ] Có README chạy được, Word/PDF và PPTX tiếng Việt, notes/demo/Q&A.
-- [ ] Các hồ sơ dùng cùng accepted run và phân biệt rõ kỳ vọng/kết quả quan sát.
-- [ ] Git sạch secrets/dataset lớn, có lịch sử commit; remote chưa push nếu chưa duyệt.
+- [x] Code đọc hai DB thật qua đúng connector, không đọc CSV thay nguồn.
+- [x] Fixture, negative tests và E2E đạt; nội dung được đối chiếu, không chỉ đếm.
+- [x] Có accepted MovieLens run, source manifest và reproduction evidence.
+- [x] Có README chạy được, Word/PDF và PPTX tiếng Việt, notes/demo/Q&A.
+- [x] Các hồ sơ dùng cùng accepted run và phân biệt rõ kỳ vọng/kết quả quan sát.
+- [x] Git sạch secrets/dataset lớn, có lịch sử commit; remote chưa push nếu chưa duyệt.
 
 Không có cam kết «xong sau sáu buổi» cho một người. Tiến độ báo theo task/evidence; nếu mạng, package hoặc quyền chặn thật thì ghi blocker, không thay bằng output mô phỏng.
 

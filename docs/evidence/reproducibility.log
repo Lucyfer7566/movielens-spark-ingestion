@@ -1,8 +1,8 @@
 $ ./project.sh init
 Created .env (0600) and project directories; secret values were not displayed.
 
-$ ./project.sh --project bda501-repro2 build
-time="2026-12-21T14:13:40+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+$ ./project.sh --project bda501-repro-final build
+time="2026-12-21T14:58:33+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
 #0 building with "default" instance using docker driver
 
 #1 [spark-job internal] load build definition from Dockerfile
@@ -16,96 +16,114 @@ time="2026-12-21T14:13:40+07:00" level=warning msg="Docker Compose is configured
 #3 transferring context: 259B done
 #3 DONE 0.0s
 
-#4 [spark-job internal] load build context
+#4 [spark-job  1/14] FROM docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+#4 resolve docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 0.0s done
 #4 DONE 0.0s
 
-#5 [spark-job  1/14] FROM docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
-#5 resolve docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 0.0s done
+#5 [spark-job internal] load build context
+#5 transferring context: 71.55kB done
 #5 DONE 0.0s
 
-#4 [spark-job internal] load build context
-#4 transferring context: 69.34kB done
-#4 DONE 0.0s
-
-#6 [spark-job  4/14] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
+#6 [spark-job  5/14] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
 #6 CACHED
 
-#7 [spark-job 10/14] RUN pip install --no-cache-dir .
+#7 [spark-job  4/14] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
 #7 CACHED
 
-#8 [spark-job 13/14] RUN mkdir -p /workspace/outputs && chmod 0777 /workspace/outputs
+#8 [spark-job  2/14] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
 #8 CACHED
 
-#9 [spark-job  9/14] COPY src/ ./src/
+#9 [spark-job  3/14] WORKDIR /opt/app
 #9 CACHED
 
-#10 [spark-job  8/14] COPY pyproject.toml README.md ./
+#10 [spark-job  6/14] COPY docker/pom.xml /tmp/pom.xml
 #10 CACHED
 
-#11 [spark-job  3/14] WORKDIR /opt/app
+#11 [spark-job  7/14] RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/jars -DincludeScope=runtime &&     test -s /opt/jars/mysql-connector-j-9.7.0.jar &&     find /opt/jars -maxdepth 1 -type f -name 'mongo-spark-connector_2.12-10.7.0.jar' | grep -q .
 #11 CACHED
 
-#12 [spark-job  2/14] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
-#12 CACHED
+#12 [spark-job  8/14] COPY pyproject.toml README.md ./
+#12 DONE 0.0s
 
-#13 [spark-job 11/14] COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
-#13 CACHED
+#13 [spark-job  9/14] COPY src/ ./src/
+#13 DONE 0.0s
 
-#14 [spark-job  7/14] RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/jars -DincludeScope=runtime &&     test -s /opt/jars/mysql-connector-j-9.7.0.jar &&     find /opt/jars -maxdepth 1 -type f -name 'mongo-spark-connector_2.12-10.7.0.jar' | grep -q .
-#14 CACHED
+#14 [spark-job 10/14] RUN pip install --no-cache-dir .
+#14 1.931 Processing /opt/app
+#14 1.934   Installing build dependencies: started
+#14 5.805   Installing build dependencies: finished with status 'done'
+#14 5.806   Getting requirements to build wheel: started
+#14 6.652   Getting requirements to build wheel: finished with status 'done'
+#14 6.653   Preparing metadata (pyproject.toml): started
+#14 7.462   Preparing metadata (pyproject.toml): finished with status 'done'
+#14 7.465 Building wheels for collected packages: bda501-movielens-ingestion
+#14 7.466   Building wheel for bda501-movielens-ingestion (pyproject.toml): started
+#14 8.269   Building wheel for bda501-movielens-ingestion (pyproject.toml): finished with status 'done'
+#14 8.269   Created wheel for bda501-movielens-ingestion: filename=bda501_movielens_ingestion-0.1.0-py3-none-any.whl size=22645 sha256=3114fdef14d15d55668191602a28ed47e0ee04b062d0d6d0385f090ba26f025e
+#14 8.270   Stored in directory: /tmp/pip-ephem-wheel-cache-8nyhfwj4/wheels/a2/2e/ea/b3da9f85a16cb66339050d4d8b1da1181eeae7eed2abdfc5f2
+#14 8.274 Successfully built bda501-movielens-ingestion
+#14 8.292 Installing collected packages: bda501-movielens-ingestion
+#14 8.322 Successfully installed bda501-movielens-ingestion-0.1.0
+#14 8.322 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#14 8.629
+#14 8.629 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#14 8.629 [notice] To update, run: pip install --upgrade pip
+#14 DONE 8.8s
 
-#15 [spark-job 12/14] RUN chmod 0755 /usr/local/bin/bda501-entrypoint
-#15 CACHED
+#15 [spark-job 11/14] COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
+#15 DONE 0.1s
 
-#16 [spark-job  5/14] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
-#16 CACHED
+#16 [spark-job 12/14] RUN chmod 0755 /usr/local/bin/bda501-entrypoint
+#16 DONE 0.2s
 
-#17 [spark-job  6/14] COPY docker/pom.xml /tmp/pom.xml
-#17 CACHED
+#17 [spark-job 13/14] RUN mkdir -p /workspace/outputs && chmod 0777 /workspace/outputs
+#17 DONE 0.2s
 
 #18 [spark-job 14/14] WORKDIR /workspace
-#18 CACHED
+#18 DONE 0.0s
 
 #19 [spark-job] exporting to image
-#19 exporting layers done
-#19 exporting manifest sha256:83cea3c9211d1763a29264e7d3c1b77daa59bde7743d4d51697ae7ba5cc256f0 0.0s done
-#19 exporting config sha256:b885612320a5e89635df11ab253db8b11e4fbd9da2154cd510aca6e4f6e767f7 0.0s done
-#19 exporting attestation manifest sha256:8f06afaf47c65b2ac0cc7f41ec55989242f3b3ce7996ffc18b036a4f90d4565e 0.0s done
-#19 exporting manifest list sha256:7ff8b591add78d6f1846933e63771a912d2104a83518bd8c627d958ec33b5645
-#19 exporting manifest list sha256:7ff8b591add78d6f1846933e63771a912d2104a83518bd8c627d958ec33b5645 0.0s done
+#19 exporting layers
+#19 exporting layers 0.3s done
+#19 exporting manifest sha256:2f7e87b82e7363dc6551a7d80124e7edce98ae38e22148460014b54bf8cbfb7f
+#19 exporting manifest sha256:2f7e87b82e7363dc6551a7d80124e7edce98ae38e22148460014b54bf8cbfb7f 0.0s done
+#19 exporting config sha256:090834649adefdeb4bd07628d5036ee4628aaa58a15377fcc83e7e7eef564bdb 0.0s done
+#19 exporting attestation manifest sha256:850746a7ac568f4c0de90625873b0f2868c3056da90b06fd48b81c76c33a49ca 0.0s done
+#19 exporting manifest list sha256:d40cbc5358808b846b34a1bcbe64446014767122c832d0cfe65b78829bebe7a3 0.0s done
 #19 naming to docker.io/bda501/movielens-spark:local done
-#19 unpacking to docker.io/bda501/movielens-spark:local done
-#19 DONE 0.1s
+#19 unpacking to docker.io/bda501/movielens-spark:local
+#19 unpacking to docker.io/bda501/movielens-spark:local 3.9s done
+#19 DONE 4.3s
 
 #20 [spark-job] resolving provenance for metadata file
 #20 DONE 0.0s
  spark-job  Built
 
-$ ./project.sh --project bda501-repro2 up
- Network bda501-repro2_project-net  Creating
- Network bda501-repro2_project-net  Created
- Volume bda501-repro2_mongo-data  Creating
- Volume bda501-repro2_mongo-data  Created
- Volume bda501-repro2_mysql-data  Creating
- Volume bda501-repro2_mysql-data  Created
- Container bda501-repro2-mongo-1  Creating
- Container bda501-repro2-mysql-1  Creating
- Container bda501-repro2-mysql-1  Created
- Container bda501-repro2-mongo-1  Created
- Container bda501-repro2-mysql-1  Starting
- Container bda501-repro2-mongo-1  Starting
- Container bda501-repro2-mysql-1  Started
- Container bda501-repro2-mongo-1  Started
- Container bda501-repro2-mongo-1  Waiting
- Container bda501-repro2-mysql-1  Waiting
- Container bda501-repro2-mongo-1  Healthy
- Container bda501-repro2-mysql-1  Healthy
+$ ./project.sh --project bda501-repro-final up
+ Network bda501-repro-final_project-net  Creating
+ Network bda501-repro-final_project-net  Created
+ Volume bda501-repro-final_mysql-data  Creating
+ Volume bda501-repro-final_mysql-data  Created
+ Volume bda501-repro-final_mongo-data  Creating
+ Volume bda501-repro-final_mongo-data  Created
+ Container bda501-repro-final-mongo-1  Creating
+ Container bda501-repro-final-mysql-1  Creating
+ Container bda501-repro-final-mysql-1  Created
+ Container bda501-repro-final-mongo-1  Created
+ Container bda501-repro-final-mongo-1  Starting
+ Container bda501-repro-final-mysql-1  Starting
+ Container bda501-repro-final-mysql-1  Started
+ Container bda501-repro-final-mongo-1  Started
+ Container bda501-repro-final-mysql-1  Waiting
+ Container bda501-repro-final-mongo-1  Waiting
+ Container bda501-repro-final-mysql-1  Healthy
+ Container bda501-repro-final-mongo-1  Healthy
 
-$ ./project.sh --project bda501-repro2 download
+$ ./project.sh --project bda501-repro-final download
 {
   "archive_sha256": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
   "dataset": "MovieLens ml-latest-small",
-  "downloaded_at_utc": "2026-12-21T07:14:04.063930+00:00",
+  "downloaded_at_utc": "2026-12-21T07:59:04.936131+00:00",
   "files": {
     "README.txt": {
       "bytes": 8342,
@@ -139,7 +157,7 @@ $ ./project.sh --project bda501-repro2 download
   "source_url": "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
 }
 
-$ ./project.sh --project bda501-repro2 profile
+$ ./project.sh --project bda501-repro-final profile
 {
   "distinct_users": 610,
   "movies_rows": 9742,
@@ -152,9 +170,9 @@ $ ./project.sh --project bda501-repro2 profile
   "unrated_movies": 18
 }
 
-$ ./project.sh --project bda501-repro2 seed --dataset movielens
- Container bda501-repro2-mongo-1  Running
- Container bda501-repro2-mysql-1  Running
+$ ./project.sh --project bda501-repro-final seed --dataset movielens
+ Container bda501-repro-final-mysql-1  Running
+ Container bda501-repro-final-mongo-1  Running
 {
   "dataset": "movielens",
   "movies_rows": 9742,
@@ -163,22 +181,22 @@ $ ./project.sh --project bda501-repro2 seed --dataset movielens
   "status": "ready"
 }
 
-$ ./project.sh --project bda501-repro2 run --dataset movielens --run-id repro-01
+$ ./project.sh --project bda501-repro-final run --dataset movielens --run-id repro-01
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/21 07:14:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/21 07:59:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 
 [Stage 0:>                                                          (0 + 1) / 1]
 
 
 
-[Stage 4:>                                                          (0 + 1) / 1]
+[Stage 7:>                                                          (0 + 1) / 1]
 
 
 
-[Stage 59:>                                                         (0 + 1) / 1]
+[Stage 62:>                                                         (0 + 1) / 1]
 
 
 {
@@ -196,16 +214,14 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
   "unrated_movies": 18
 }
 
-$ ./project.sh --project bda501-repro2 verify --run-id repro-01
+$ ./project.sh --project bda501-repro-final verify --run-id repro-01
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/21 07:14:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/21 07:59:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 
 [Stage 0:>                                                          (0 + 1) / 1]
-
-[Stage 0:===========================================================(1 + 0) / 1]
 
 
 {
@@ -332,14 +348,14 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
   ]
 }
 
-$ ./project.sh --project bda501-repro2 down
- Container bda501-repro2-mongo-1  Stopping
- Container bda501-repro2-mysql-1  Stopping
- Container bda501-repro2-mongo-1  Stopped
- Container bda501-repro2-mongo-1  Removing
- Container bda501-repro2-mongo-1  Removed
- Container bda501-repro2-mysql-1  Stopped
- Container bda501-repro2-mysql-1  Removing
- Container bda501-repro2-mysql-1  Removed
- Network bda501-repro2_project-net  Removing
- Network bda501-repro2_project-net  Removed
+$ ./project.sh --project bda501-repro-final down
+ Container bda501-repro-final-mysql-1  Stopping
+ Container bda501-repro-final-mongo-1  Stopping
+ Container bda501-repro-final-mongo-1  Stopped
+ Container bda501-repro-final-mongo-1  Removing
+ Container bda501-repro-final-mongo-1  Removed
+ Container bda501-repro-final-mysql-1  Stopped
+ Container bda501-repro-final-mysql-1  Removing
+ Container bda501-repro-final-mysql-1  Removed
+ Network bda501-repro-final_project-net  Removing
+ Network bda501-repro-final_project-net  Removed

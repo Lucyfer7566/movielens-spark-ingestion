@@ -1,6 +1,6 @@
 # Đặc tả đồ án BDA501 — MovieLens Spark Ingestion
 
-**Trạng thái:** Chờ duyệt kế hoạch thực thi. Đây là đặc tả, không phải báo cáo kết quả.
+**Trạng thái:** Đặc tả đã được duyệt và triển khai. Đây là hợp đồng yêu cầu; kết quả thực thi ở docs/release-checklist.md và docs/evidence/release-summary.json.
 
 ## 1. Quyết định và mục tiêu
 
