@@ -138,7 +138,7 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         metadata_after = read_ready_metadata(config)
         assert_source_unchanged(metadata_before, metadata_after)
 
-        from movielens_ingest.transforms import build_report, audit_report
+        from movielens_ingest.transforms import build_report, audit_report, write_report
         from movielens_ingest.verifier import read_report, verify_rows
         import platform
         import pyspark
@@ -146,7 +146,7 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         report_audit = audit_report(report, movies_snapshot, ratings_snapshot)
         report_path = config.run_dir / "report/movies"
         (config.run_dir / "report").mkdir()
-        report.orderBy("movie_id").coalesce(1).write.mode("errorifexists").option("header", True).option("nullValue", "").option("quoteAll", True).csv(str(report_path))
+        write_report(report, report_path)
         independent = verify_rows(
             [tuple(r) for r in movies_snapshot.collect()],
             [tuple(r) for r in ratings_snapshot.collect()],

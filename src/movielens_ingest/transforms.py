@@ -17,3 +17,5 @@ def audit_report(report, movies, ratings):
     bad=report.filter((F.col("rating_count")<0) | ((F.col("rating_count")==0)&F.col("avg_rating").isNotNull()) | ((F.col("rating_count")>0)&(F.col("avg_rating").isNull() | F.isnan("avg_rating") | (F.col("avg_rating")<0.5) | (F.col("avg_rating")>5.0)))).count()
     if bad: raise ValueError("report average/null invariant failed")
     return {"report_rows":n,"total_rating_count":int(total),"unrated_movies":report.filter(F.col("rating_count")==0).count()}
+def write_report(report, path):
+    report.orderBy("movie_id").coalesce(1).write.mode("errorifexists").option("header",True).option("nullValue", "").option("quoteAll", True).option("escape", '"').option("ignoreLeadingWhiteSpace", False).option("ignoreTrailingWhiteSpace", False).csv(str(path))

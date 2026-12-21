@@ -19,3 +19,12 @@ def test_report_preserves_titles_and_null_average(spark, empty):
     result = audit_report(report,m,r)
     assert result["report_rows"] == 3
     assert result["total_rating_count"] == (0 if empty else 3)
+def test_csv_roundtrip_preserves_quotes_commas_and_unicode(spark, tmp_path):
+    import csv
+    from movielens_ingest.transforms import write_report
+    title=' 11\'09"01, Amélie '
+    m=spark.createDataFrame([(7789,title)],MOVIE_SCHEMA)
+    r=spark.createDataFrame([(10,7789,4.0)],RATING_SCHEMA)
+    write_report(build_report(m,r),tmp_path/"report")
+    rows=[x for p in (tmp_path/"report").glob("part-*.csv") for x in csv.DictReader(p.open())]
+    assert rows[0]["title"]==title
