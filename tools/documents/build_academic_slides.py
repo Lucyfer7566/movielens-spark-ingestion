@@ -41,7 +41,17 @@ def build():
         i=len(prs.slides);text(s,.6,.25,12,.3,'BDA501  /  MYSQL + MONGODB → SPARK',11,'primary',True)
         text(s,.6,.85,12.1,1.0,title,30 if len(title)<65 else 28,'text',True)
         text(s,.6,6.91,11.9,.36,source,10,'muted');text(s,12.55,6.91,.45,.36,f'{i:02}',11,'primary',True)
-        speaker='\n\n'.join(excerpts.get(section,'')[:1500] for section in sections)
+        passages=[]
+        for section in sections:
+            source_text=excerpts.get(section,'')
+            blocks=source_text.split('\n\n');selected=[]
+            for block in blocks:
+                if selected and len('\n\n'.join(selected+[block]))>1800:break
+                selected.append(block)
+            passage='\n\n'.join(selected)
+            if passage!=source_text:passage+='\n\n(Trích nguyên đoạn; xem đầy đủ mục '+section+' trong báo cáo.)'
+            passages.append(passage)
+        speaker='\n\n'.join(passages)
         if len(speaker)<100:raise ValueError('Missing substantive report passage for notes: '+str(sections))
         s.notes_slide.notes_text_frame.text='Đối chiếu báo cáo: '+', '.join(sections)+'.\n\n'+speaker+'\n\nRun chuẩn: '+accepted['accepted_run_id']
         manifest.append({'title':title,'report_sections':sections,'required_text':list(required),'chart_values':[]})
@@ -95,7 +105,32 @@ def build():
     text(s,9.65,2.4,2.8,3.5,f"Median: {fmt(a['ratings_per_movie']['median'])}\nMean: {fmt(a['ratings_per_movie']['mean'],2)}\nChưa chấm: {a['unrated_movies']}\nAvg phải là NULL",23,'primary',True)
     # 07
     s=new('Ba miền trách nhiệm, hai nguồn nghiệp vụ',['4.2. Kiến trúc tổng thể và luồng dữ liệu'],'Chỉ seed đọcCSV đểtạoDB. Spark ingest đọcDB bằngreadaccounts vàghiParquet. Verifier cóCSV nhưnglàkiểmtoánriêng. Mũitênsnapshot→reportbiểu thịtransformđọclại snapshot,khônglénđọcCSV. PrivateComposekhônglàTLSproduction. Nguồn phải bấtbiến khi chạy.')
-    s.shapes.add_picture(str(ROOT/'docs/assets/academic/architecture.png'),Inches(2.95),Inches(1.95),height=Inches(4.55))
+    # Landscape native slide diagram: keep readable 17–20pt labels rather than shrink A4 artwork.
+    def node(x,y,w,head,body,fill='container'):
+        card(s,x,y,w,1.15,fill);text(s,x+.12,y+.10,w-.24,.40,head,20,'primary',True);text(s,x+.12,y+.52,w-.24,.62,body,17)
+    from pptx.enum.shapes import MSO_CONNECTOR
+    def arrow(x1,y1,x2,y2,label=''):
+        line=s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,Inches(x1),Inches(y1),Inches(x2),Inches(y2));line.line.color.rgb=RGBColor.from_string(C['primary']);line.line.width=Pt(2)
+        # Public editable triangle head; avoid glyph overlap and ambiguous diagonal arrows.
+        import math
+        angle=math.atan2(y2-y1,x2-x1);cx=x2-.06*math.cos(angle);cy=y2-.06*math.sin(angle)
+        head=s.shapes.add_shape(MSO_SHAPE.ISOSCELES_TRIANGLE,Inches(cx-.07),Inches(cy-.07),Inches(.14),Inches(.14))
+        head.rotation=math.degrees(angle)+90;head.fill.solid();head.fill.fore_color.rgb=RGBColor.from_string(C['primary']);head.line.fill.background()
+        if label:text(s,min(x1,x2)+.02,min(y1,y2)-.30,max(abs(x2-x1),1.1),.3,label,14,'muted')
+    text(s,3.05,1.72,9.2,.35,'Mạng Compose riêng · không publish cổng DB · Spark chỉ đọc DB',17,'muted')
+    node(.7,2.7,1.95,'CSV nguồn','movies / ratings','card')
+    node(3.1,2.15,2.05,'MySQL','movies · read-only')
+    node(3.1,3.8,2.05,'MongoDB','ratings · read-only')
+    node(5.85,2.95,2,'Spark','local[2] · 2 connectors')
+    node(8.7,2.15,3.65,'Parquet snapshot','raw/movies · raw/ratings')
+    node(8.7,3.85,3.65,'Report CSV','Group ratings → LEFT JOIN')
+    arrow(2.65,3.0,3.1,2.72);arrow(2.65,3.5,3.1,4.35)
+    arrow(5.15,2.72,5.85,3.3);arrow(5.15,4.35,5.85,3.75)
+    arrow(7.85,3.35,8.7,2.72);arrow(10.5,3.3,10.5,3.85);text(s,10.8,3.44,1.4,.3,'đọc lại',14,'muted')
+    card(s,3.1,5.45,9.25,.9,'card');text(s,3.3,5.58,8.9,.35,'Verifier độc lập: đối chiếu CSV – DB – Parquet – report',20,'primary',True)
+    text(s,3.3,6.0,8.9,.3,'Python tính expected riêng; CSV không là nguồn của Spark ingest',16,'muted')
+    arrow(1.65,3.85,3.1,5.85);arrow(10.5,5.0,10.5,5.45)
+
     # 08
     s=new('Tách module theo ranh giới có thể kiểm thử',['4.3. Module và tương tác','5.3. Kiểm hợp đồng trước và sau materialization'],'Không dựa vào indexDB thay cho validationDataFrame. Parserđượcdùngchungtrướcseed; sourceđọcIDkhôngmấtthôngtin; contractskiểmduplicate/orphan; transformkhôngI/O; pipelinequảnlýlifecycle. Các modulecóvai trò,khôngchỉdanhsáchthưviện.')
     table(s,.7,2,11.95,4.25,['Nhóm module','Trách nhiệm','Ranh giới kiểm'],[['download / profile / seed','Chuẩn bị nguồn, ghi có kiểm soát','CSV hợp lệ trước kết nối DB'],['sources / contracts','Đọc DB và xác nhận hợp đồng','Trước cast; sau đọc/snapshot'],['transforms / pipeline','Tổng hợp, output và trạng thái','Report invariant; success cuối'],['verifier / evidence tools','Expected độc lập, ràng buộc artifact','Schema/type; report hash; provenance']],[.26,.36,.38],18)

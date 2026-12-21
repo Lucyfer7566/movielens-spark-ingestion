@@ -17,6 +17,7 @@ python3 -m venv .venv/documents
 .venv/documents/bin/python tools/documents/build_slides.py
 .venv/documents/bin/python tools/documents/verify_documents.py
 .venv/documents/bin/python tools/documents/render_review.py
+.venv/documents/bin/python -m unittest discover -s tools/documents -p test_document_gates.py -v
 ```
 
 `build_report.py` / `build_slides.py` là entrypoint tương thích, gọi academic builder rồi export PDF. Báo cáo A4 10 chương có TOC/danh mục hình/danh mục bảng được LibreOffice cập nhật; không cố định số trang. Slide Material-inspired light dùng Roboto, bảng và 4 native charts chỉnh sửa được. PDF được xuất từ chính DOCX/PPTX, không tái tạo nội dung bằng thư viện PDF khác.

@@ -58,8 +58,8 @@
     20
   ],
   "artifact_sha256": {
-    "docs/report/BaoCao.pdf": "7c1d1ea4070dbe6419b6738e4fc292dd5511fcb606ddc95aa9e4aa137a0cd9b4",
-    "docs/slides/ThuyetTrinh.pdf": "8a542fdb17224b78686925ffa978c7b6a29e18508e76f6445259d86d2acd9d41"
+    "docs/report/BaoCao.pdf": "1336368316147463e14f6ba0a93bfcc44807f5fffc6eafad49a4f217452340f9",
+    "docs/slides/ThuyetTrinh.pdf": "0f9631fea5f49dd1e8d8c04109d7c5e267630596810497db98cf40e60616230d"
   },
   "resolved_issues": [
     {
@@ -73,6 +73,18 @@
       "page": 31,
       "issue": "Two-line paragraph tail created nearly empty page before forced chapter break",
       "fix": "Shorten redundant critical-discussion conclusion without removing RQ conclusions; final report 32 pages, no tail-only page"
+    },
+    {
+      "artifact": "report",
+      "page": 16,
+      "issue": "Architecture Report CSV text overflow",
+      "fix": "Two bounded labels: Group ratings / LEFT JOIN movies; full-size final raster checked"
+    },
+    {
+      "artifact": "slides",
+      "page": 7,
+      "issue": "A4 architecture bitmap labels too small for projection",
+      "fix": "Replaced with wide native editable PowerPoint diagram, 17–20pt labels and directional triangle heads; full-size raster checked"
     }
   ],
   "unresolved_issues": [],
@@ -80,5 +92,67 @@
     "Visual inspection is not proof of all possible typography errors.",
     "Rendering was LibreOffice on this Linux host, not native PowerPoint/Word on other member machines.",
     "Contact sheets establish coverage; exact text preservation is checked by separate PDF readback, not guessed from small thumbnails."
-  ]
+  ],
+  "late_independent_review": {
+    "batch": "deleg_eb81c695",
+    "report_pages_seen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "slides_seen": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "slide10": "review referred to old overlap/academic-01 snapshot; already fixed before receipt and rechecked in current final raster",
+    "notes": "All20 now use whole report paragraphs or explicit excerpt notices; mutation regression rejects partial paragraph",
+    "final_delta_review": "report16 and slides7/10 full-size checked after rebuild; table/chart/notes semantic readback repeated for every page/slide"
+  }
 }

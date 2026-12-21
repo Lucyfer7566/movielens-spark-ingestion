@@ -33,5 +33,13 @@
   ],
   "final_accepted_run_id": "academic-03",
   "numeric_evidence": "refreshed after final runtime correction, including clone and demo",
-  "visual_gate": "visual-review.json"
+  "visual_gate": "visual-review.json",
+  "late_visual_review": {
+    "batch": "deleg_eb81c695",
+    "status": "addressed",
+    "report16": "bounded diagram labels",
+    "slide7": "native landscape diagram with larger text",
+    "slide10": "previously resolved; current final screenshot confirms no overlap",
+    "notes": "no arbitrary character truncation; exact whole-paragraph membership gate, 2 document tests passed"
+  }
 }

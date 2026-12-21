@@ -48,6 +48,7 @@ def validate_report():
 def validate_slides():
     meta=load('docs/slides/build-metadata.json');prs=Presentation(ROOT/'docs/slides/ThuyetTrinh.pptx');pdf=PdfReader(ROOT/'docs/slides/ThuyetTrinh.pdf');text=pdf_text(ROOT/'docs/slides/ThuyetTrinh.pdf')
     assert len(prs.slides)==len(meta['slides'])==len(pdf.pages)
+    report_blocks={block.strip() for block in (ROOT/'docs/report/BaoCao.md').read_text().split('\n\n')}
     tables=charts=0
     extracted_pdf=pdfplumber.open(ROOT/'docs/slides/ThuyetTrinh.pdf')
     for i,(slide,expected) in enumerate(zip(prs.slides,meta['slides']),1):
@@ -56,6 +57,11 @@ def validate_slides():
         assert expected['title'] in alltext,('slide title missing',i)
         assert len(slide.notes_slide.notes_text_frame.text)>100,('notes missing',i)
         for section in expected['report_sections']:assert section in slide.notes_slide.notes_text_frame.text,('notes not traceable',i,section)
+        for paragraph in slide.notes_slide.notes_text_frame.text.split('\n\n')[1:-1]:
+            paragraph=paragraph.strip()
+            if not paragraph:continue
+            if paragraph.startswith('(Trích nguyên đoạn;'):assert paragraph.endswith('trong báo cáo.)'),('incomplete excerpt notice',i)
+            else:assert paragraph in report_blocks,('notes split or changed a source paragraph',i,paragraph[-80:])
         for claim in expected.get('required_text',[]):assert compact(str(claim)) in compact(alltext),('slide data mismatch',i,claim)
         for shape in slide.shapes:
             assert shape.left>=0 and shape.top>=0 and shape.left+shape.width<=prs.slide_width+1000 and shape.top+shape.height<=prs.slide_height+1000,('shape bounds',i)
