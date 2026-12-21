@@ -138,10 +138,41 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         metadata_after = read_ready_metadata(config)
         assert_source_unchanged(metadata_before, metadata_after)
 
+        from movielens_ingest.transforms import build_report, audit_report
+        from movielens_ingest.verifier import read_report, verify_rows
+        import platform
+        import pyspark
+        report = build_report(movies_snapshot, ratings_snapshot)
+        report_audit = audit_report(report, movies_snapshot, ratings_snapshot)
+        report_path = config.run_dir / "report/movies"
+        (config.run_dir / "report").mkdir()
+        report.orderBy("movie_id").coalesce(1).write.mode("errorifexists").option("header", True).option("nullValue", "").option("quoteAll", True).csv(str(report_path))
+        independent = verify_rows(
+            [tuple(r) for r in movies_snapshot.collect()],
+            [tuple(r) for r in ratings_snapshot.collect()],
+            read_report(sorted(report_path.glob("part-*.csv"))),
+        )
+        assert_source_unchanged(metadata_before, read_ready_metadata(config))
         completed_at = _now()
+        metrics = {
+            "status": "success", "run_id": config.run_id, "dataset": config.dataset,
+            "source_manifest_id": metadata_before["source_manifest_id"],
+            "started_at_utc": started_at, "completed_at_utc": completed_at,
+            "runtime": {"python": platform.python_version(), "spark": pyspark.__version__,
+                        "java": spark_session.sparkContext._jvm.java.lang.System.getProperty("java.version")},
+            **snapshot_counts, **report_audit,
+            "checks": {"source_contract": "passed", "metadata_stable": "passed", "report_invariants": "passed", "independent_snapshot_report_values": "passed"},
+        }
+        _write_json(config.run_dir / "report/schema.json", {
+            "columns": ["movie_id", "title", "rating_count", "avg_rating"],
+            "types": ["integer", "string", "long", "nullable double"],
+            "format": "UTF-8 CSV with header; empty avg means NULL; RFC-style quoting",
+        })
+        _write_json(config.run_dir / "audit.json", independent)
+        _write_json(config.run_dir / "metrics.json", metrics)
         snapshots = {"movies": str(movies_path), "ratings": str(ratings_path)}
         state.update(
-            status="snapshots_ready",
+            status="success",
             completed_at_utc=completed_at,
             movies_rows=snapshot_counts["movies_rows"],
             ratings_rows=snapshot_counts["ratings_rows"],
@@ -154,7 +185,7 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             "run_id": config.run_id,
             "dataset": config.dataset,
             "source_manifest_id": metadata_before["source_manifest_id"],
-            "status": "snapshots_ready",
+            "status": "success",
             "movies_rows": snapshot_counts["movies_rows"],
             "ratings_rows": snapshot_counts["ratings_rows"],
             "distinct_users": snapshot_counts["distinct_users"],

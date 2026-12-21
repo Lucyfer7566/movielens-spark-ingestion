@@ -83,6 +83,9 @@ PY
     compose run --rm spark-job python -m movielens_ingest.pipeline \
       --dataset "$dataset" --run-id "$run_id"
     ;;
+  verify)
+    compose run --rm --no-deps -v "$ROOT/data:/workspace/data:ro" -v "$ROOT/tests/fixtures:/workspace/tests/fixtures:ro" spark-job python -m movielens_ingest.verifier "$@"
+    ;;
   test)
     suite=unit
     while [[ $# -gt 0 ]]; do

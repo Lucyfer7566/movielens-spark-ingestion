@@ -31,7 +31,7 @@ def test_reads_db_sources_and_reopens_exact_fixture_snapshots(spark, tmp_path):
     config = RunConfig.from_env("fixture", "snapshot-fixture", output_root=tmp_path)
     result = run_pipeline(config, spark=spark)
 
-    assert result["status"] == "snapshots_ready"
+    assert result["status"] == "success"
     assert result["movies_rows"] == 3
     assert result["ratings_rows"] == 3
     movies_snapshot = spark.read.parquet(result["snapshots"]["movies"])
@@ -48,9 +48,9 @@ def test_reads_db_sources_and_reopens_exact_fixture_snapshots(spark, tmp_path):
     assert actual_movies == expected_movies
     assert actual_ratings == expected_ratings
     state = json.loads((config.run_dir / "state.json").read_text(encoding="utf-8"))
-    assert state["status"] == "snapshots_ready"
+    assert state["status"] == "success"
     assert state["source_manifest_id"] == result["source_manifest_id"]
-    assert not (config.run_dir / "metrics.json").exists()
+    assert json.loads((config.run_dir / "metrics.json").read_text())["status"] == "success"
 
     with pytest.raises(RunAlreadyExistsError):
         run_pipeline(config, spark=spark)
