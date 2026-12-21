@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 COMPOSE_PROJECT="bda501-movielens"
-usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|download|profile|seed --dataset fixture|movielens|test --suite unit|integration|e2e|all|smoke}'; }
+usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|download|profile|seed --dataset fixture|movielens|run --dataset DATASET --run-id ID|test --suite unit|integration|e2e|all|smoke}'; }
 if [[ "${1:-}" == "--project" ]]; then
   [[ $# -ge 3 ]] || { usage >&2; exit 2; }
   COMPOSE_PROJECT="$2"; shift 2
@@ -69,6 +69,19 @@ PY
         ;;
       *) echo "Invalid dataset: $dataset" >&2; exit 2 ;;
     esac
+    ;;
+  run)
+    dataset= run_id=
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --dataset) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; dataset="$2"; shift 2 ;;
+        --run-id) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; run_id="$2"; shift 2 ;;
+        *) echo "Unknown run option: $1" >&2; usage >&2; exit 2 ;;
+      esac
+    done
+    [[ -n "$dataset" && -n "$run_id" ]] || { usage >&2; exit 2; }
+    compose run --rm spark-job python -m movielens_ingest.pipeline \
+      --dataset "$dataset" --run-id "$run_id"
     ;;
   test)
     suite=unit
