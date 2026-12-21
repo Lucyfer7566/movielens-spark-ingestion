@@ -1,0 +1,80 @@
+services:
+  mysql:
+    image: mysql:8.4@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?run ./project.sh init first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run ./project.sh init first}
+      MYSQL_USER: ${MYSQL_SEED_USER:?}
+      MYSQL_PASSWORD: ${MYSQL_SEED_PASSWORD:?}
+      MYSQL_READ_USER: ${MYSQL_READ_USER:?}
+      MYSQL_READ_PASSWORD: ${MYSQL_READ_PASSWORD:?}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/init-mysql.sh:/docker-entrypoint-initdb.d/10-read-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+    networks: [project-net]
+
+  mongo:
+    image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?run ./project.sh init first}
+      MONGO_INITDB_DATABASE: admin
+      MONGO_SEED_USER: ${MONGO_SEED_USER:?}
+      MONGO_SEED_PASSWORD: ${MONGO_SEED_PASSWORD:?}
+      MONGO_READ_USER: ${MONGO_READ_USER:?}
+      MONGO_READ_PASSWORD: ${MONGO_READ_PASSWORD:?}
+      MONGO_DATABASE: ${MONGO_DATABASE:?}
+    volumes:
+      - mongo-data:/data/db
+      - ./docker/init-mongo-users.sh:/docker-entrypoint-initdb.d/10-users.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks: [project-net]
+
+  spark-job:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bda501/movielens-spark:local
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?}
+      MYSQL_SEED_USER: ${MYSQL_SEED_USER:?}
+      MYSQL_SEED_PASSWORD: ${MYSQL_SEED_PASSWORD:?}
+      MYSQL_READ_USER: ${MYSQL_READ_USER:?}
+      MYSQL_READ_PASSWORD: ${MYSQL_READ_PASSWORD:?}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_DATABASE: ${MONGO_DATABASE:?}
+      MONGO_SEED_USER: ${MONGO_SEED_USER:?}
+      MONGO_SEED_PASSWORD: ${MONGO_SEED_PASSWORD:?}
+      MONGO_READ_USER: ${MONGO_READ_USER:?}
+      MONGO_READ_PASSWORD: ${MONGO_READ_PASSWORD:?}
+    depends_on:
+      mysql: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+    networks: [project-net]
+    volumes:
+      - ./outputs:/workspace/outputs
+    command: ["python", "-c", "print('spark-job image ready')"]
+
+networks:
+  project-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  mongo-data:

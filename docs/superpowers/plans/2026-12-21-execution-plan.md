@@ -29,7 +29,8 @@ Lệnh shell của host được thực hiện qua `flatpak-spawn --host` nếu 
 
 1. Root project cố định như trên; không đụng thư mục tài liệu BDA501 ngoài việc đọc tham khảo.
 2. Chỉ batch toàn phần, Spark `local[2]`, một bảng và một collection; không bổ sung chức năng ngoài spec.
-3. Runtime đề xuất ban đầu: Python 3.12, Java 11, Spark 3.5.10/Scala 2.12, MySQL 8.4, MongoDB 8.0; JAR Connector/J 9.7.0 và Mongo Spark Connector 10.7.0 `_2.12`. Xác minh nguồn chính thức và smoke test trước khi khóa; nếu đổi vì tương thích, ghi quyết định cùng log, không tự nâng phạm vi. Không coi các phiên bản dự kiến là đã chạy đạt.
+3. Bộ runtime đã smoke test ở Task 2: Python 3.12.16, Java 17.0.21.1 (Debian), Spark 3.5.10/Scala 2.12, MySQL 8.4.13, MongoDB 8.0.40. Java 11 là đề xuất ban đầu; image Python 3.12 slim Bookworm có thể cài OpenJDK 17 trực tiếp và tài liệu Spark 3.5 xác nhận hỗ trợ Java 17. **Ruling:** dùng JDK 17 đã kiểm thử, không thêm một lớp cài JDK 11 riêng. Rủi ro nếu sai: nếu rubric bắt buộc Java 11, cần đổi runtime và chạy lại smoke test hai connector trước khi tiếp tục.
+
 4. DB có healthcheck, credentials riêng seed/read; không publish cổng ra host mặc định. Chỉ mount CSV cho seed; image job và build context không chứa dataset gốc.
 5. JAR và dependency JVM bắc cầu được đóng vào image trong lúc build, không tải lúc demo. Không chỉ tải mỗi Mongo connector JAR mà bỏ driver phụ thuộc. Pin dependency Python và ghi digest image thực dùng.
 6. Các lệnh chuẩn chỉ dùng Docker/Compose và shell host; không buộc thành viên cài Python/Java riêng. Công cụ tạo hồ sơ dùng venv riêng, không sửa Python của Hermes hoặc venv Hadoop.
@@ -91,21 +92,21 @@ movielens-spark-ingestion/
 
 **Files:** `.gitignore`, `.dockerignore`, `README.md`, `docs/implementation-log.md`, `.env.example`, metadata package; giữ hai tài liệu đã tạo. **Phụ thuộc:** duyệt plan. **Đầu ra:** Git baseline và branch triển khai.
 
-- [ ] Kiểm `git status`, bảo toàn file người dùng, kiểm không có remote ngoài ý muốn. Tạo initial commit chỉ gồm tài liệu và ignore đã rà; tạo branch `feat/movielens-ingestion` từ baseline. Vì repo chưa có commit, không dùng worktree trước baseline; repository này đã là workspace riêng.
-- [ ] Chốt danh sách file, CLI và schema theo spec; ghi log ngày bắt đầu, phạm vi, hiện trạng và quyết định. Không áp dụng lịch sáu buổi như một hứa hẹn thời gian.
-- [ ] Tạo `.gitignore`/`.dockerignore`; dùng `git check-ignore --no-index` với `.env`, `data/raw/probe.csv`, `outputs/probe/metrics.json`, `.venv/probe`, `__pycache__/probe` để xác nhận bị loại. Kiểm fixture/docs không bị loại nhầm.
-- [ ] Commit local `chore: initialize project contracts and execution ledger`. **Đạt:** branch riêng, không có secret/dataset được staged, lịch sử và plan sẵn sàng.
+- [x] Kiểm `git status`, bảo toàn file người dùng, kiểm không có remote ngoài ý muốn. Tạo initial commit chỉ gồm tài liệu và ignore đã rà; tạo branch `feat/movielens-ingestion` từ baseline. Vì repo chưa có commit, không dùng worktree trước baseline; repository này đã là workspace riêng.
+- [x] Chốt danh sách file, CLI và schema theo spec; ghi log ngày bắt đầu, phạm vi, hiện trạng và quyết định. Không áp dụng lịch sáu buổi như một hứa hẹn thời gian.
+- [x] Tạo `.gitignore`/`.dockerignore`; dùng `git check-ignore --no-index` với `.env`, `data/raw/probe.csv`, `outputs/probe/metrics.json`, `.venv/probe`, `__pycache__/probe` để xác nhận bị loại. Kiểm fixture/docs không bị loại nhầm.
+- [x] Commit local `chore: initialize project contracts and execution ledger`. **Đạt:** branch riêng, không có secret/dataset được staged, lịch sử và plan sẵn sàng.
 
 ### Task 2 — Compose, runtime và hai đường kết nối thật
 
 **Files:** `compose.yaml`, `Dockerfile`, `docker/*`, `requirements/runtime.txt`, `project.sh`, `scripts/smoke_connectors.py`. **Consumes:** schema/CLI. **Produces:** image chứa Python/Java/Spark, JAR bắc cầu, DB roles và smoke command.
 
-- [ ] Tra tài liệu chính thức cho bộ phiên bản trong Constraints; ghi URL và tọa độ artifact. Chọn base image có nguồn vendor, kiểm digest; khóa patch/digest thực tế đã dùng sau smoke. Không âm thầm dùng `latest`.
-- [ ] Tạo Compose cho `mysql`, `mongo`, `spark-job`; `spark-job` có thể chạy command một lần, không thành DB/service chạy nền. Tạo credentials seed/read, healthchecks và volumes theo project; image cài package ứng dụng và dependencies. Build context bỏ data/output/secrets; seed dùng mount read-only riêng.
-- [ ] Viết `project.sh init/build/up/status/down` trước; `bash -n project.sh`, `docker compose config --quiet` phải đạt, `init` lần hai không thay `.env`. Không lưu output `compose config` đã render secret vào evidence.
-- [ ] Build và bật namespace fixture. Chạy Spark version + `spark.range(3).count()` = 3. Chạy smoke trước khi có probe phải báo nguồn rỗng/thiếu probe; thêm probe vào DB test rồi đọc bằng JDBC và Mongo, assert giá trị cụ thể, không chỉ `.load()`.
-- [ ] Kiểm `spark-job` không mount raw CSV, read role đọc được nhưng không có quyền ghi; credentials không xuất hiện trong log. Ghi `software-versions.json`, image digest và log smoke đã che thông tin nhạy cảm.
-- [ ] Commit `feat: add container runtime and verified database connectors`. **Đạt:** hai Spark action đọc thật; nếu thiếu driver/quyền/schema thì sửa tại task này, không chuyển sang toàn dataset.
+- [x] Tra tài liệu chính thức cho bộ phiên bản trong Constraints; ghi URL và tọa độ artifact. Chọn base image có nguồn vendor, kiểm digest; khóa patch/digest thực tế đã dùng sau smoke. Không âm thầm dùng `latest`.
+- [x] Tạo Compose cho `mysql`, `mongo`, `spark-job`; `spark-job` có thể chạy command một lần, không thành DB/service chạy nền. Tạo credentials seed/read, healthchecks và volumes theo project; image cài package ứng dụng và dependencies. Build context bỏ data/output/secrets; seed dùng mount read-only riêng.
+- [x] Viết `project.sh init/build/up/status/down` trước; `bash -n project.sh`, `docker compose config --quiet` phải đạt, `init` lần hai không thay `.env`. Không lưu output `compose config` đã render secret vào evidence.
+- [x] Build và bật namespace fixture. Chạy Spark version + `spark.range(3).count()` = 3. Chạy smoke trước khi có probe phải báo nguồn rỗng/thiếu probe; thêm probe vào DB test rồi đọc bằng JDBC và Mongo, assert giá trị cụ thể, không chỉ `.load()`.
+- [x] Kiểm `spark-job` không mount raw CSV, read role đọc được nhưng không có quyền ghi; credentials không xuất hiện trong log. Ghi `software-versions.json`, image digest và log smoke đã che thông tin nhạy cảm.
+- [x] Commit `feat: add container runtime and verified database connectors`. **Đạt:** hai Spark action đọc thật; nếu thiếu driver/quyền/schema thì sửa tại task này, không chuyển sang toàn dataset.
 
 ### Task 3 — Dữ liệu nguồn, profile và fixture
 

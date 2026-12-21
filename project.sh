@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+COMPOSE_PROJECT="bda501-movielens"
+usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|smoke}'; }
+if [[ "${1:-}" == "--project" ]]; then
+  [[ $# -ge 3 ]] || { usage >&2; exit 2; }
+  COMPOSE_PROJECT="$2"; shift 2
+fi
+cmd="${1:-}"; shift || true
+[[ "$COMPOSE_PROJECT" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]] || { echo 'Invalid Compose project name' >&2; exit 2; }
+compose() { docker compose --project-name "$COMPOSE_PROJECT" "$@"; }
+case "$cmd" in
+  init)
+    if [[ -e .env ]]; then echo '.env already exists; refusing to overwrite' >&2; exit 2; fi
+    secret() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
+    MYSQL_ROOT_PASSWORD="$(secret)" MYSQL_SEED_PASSWORD="$(secret)" MYSQL_READ_PASSWORD="$(secret)" \
+      MONGO_ROOT_PASSWORD="$(secret)" MONGO_SEED_PASSWORD="$(secret)" MONGO_READ_PASSWORD="$(secret)" \
+      python3 - <<'PY'
+import os
+from pathlib import Path
+values = {
+    "MYSQL_DATABASE": "bda501", "MYSQL_ROOT_PASSWORD": os.environ["MYSQL_ROOT_PASSWORD"],
+    "MYSQL_SEED_USER": "seed_user", "MYSQL_SEED_PASSWORD": os.environ["MYSQL_SEED_PASSWORD"],
+    "MYSQL_READ_USER": "spark_reader", "MYSQL_READ_PASSWORD": os.environ["MYSQL_READ_PASSWORD"],
+    "MONGO_DATABASE": "bda501", "MONGO_ROOT_USER": "root", "MONGO_ROOT_PASSWORD": os.environ["MONGO_ROOT_PASSWORD"],
+    "MONGO_SEED_USER": "seed_user", "MONGO_SEED_PASSWORD": os.environ["MONGO_SEED_PASSWORD"],
+    "MONGO_READ_USER": "spark_reader", "MONGO_READ_PASSWORD": os.environ["MONGO_READ_PASSWORD"],
+}
+p = Path(".env")
+with p.open("x", encoding="utf-8") as f:
+    for key, value in values.items(): f.write(f"{key}={value}\n")
+p.chmod(0o600)
+for d in ("data/raw", "data/manifests", "outputs", "docs/evidence"):
+    Path(d).mkdir(parents=True, exist_ok=True)
+print("Created .env (0600) and project directories; secret values were not displayed.")
+PY
+    ;;
+  build) compose build spark-job ;;
+  up) compose up -d --wait mysql mongo ;;
+  status) compose ps ;;
+  down) compose down ;;
+  smoke)
+    compose run --rm --no-deps spark-job python -m movielens_ingest.smoke --phase probe
+    compose run --rm spark-job python -m movielens_ingest.smoke --phase verify
+    ;;
+  *) usage >&2; exit 2 ;;
+esac

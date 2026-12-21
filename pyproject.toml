@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bda501-movielens-ingestion"
+version = "0.1.0"
+description = "BDA501 batch ingestion from MySQL and MongoDB into Spark"
+requires-python = ">=3.12,<3.13"
+
+[tool.setuptools.packages.find]
+where = ["src"]
