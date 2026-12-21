@@ -15,6 +15,10 @@ RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/j
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
 RUN pip install --no-cache-dir .
+ARG SOURCE_REVISION=unknown
+ENV BDA501_CODE_REVISION=${SOURCE_REVISION}
+LABEL org.opencontainers.image.revision=${SOURCE_REVISION}
+RUN python -c "import json,os; from pathlib import Path; from movielens_ingest.provenance import package_fingerprint; Path('/opt/app/build-info.json').write_text(json.dumps({'code_revision':os.environ['BDA501_CODE_REVISION'],'package_sha256':package_fingerprint(Path('/opt/app/src/movielens_ingest'))}))"
 COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
 RUN chmod 0755 /usr/local/bin/bda501-entrypoint
 RUN mkdir -p /workspace/outputs && chmod 0777 /workspace/outputs

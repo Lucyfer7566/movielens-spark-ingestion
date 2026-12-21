@@ -143,6 +143,7 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         from movielens_ingest.verifier import read_report, verify_rows
         import platform
         import pyspark
+        from movielens_ingest.provenance import runtime_provenance
         report = build_report(movies_snapshot, ratings_snapshot)
         report_audit = audit_report(report, movies_snapshot, ratings_snapshot)
         report_path = config.run_dir / "report/movies"
@@ -160,7 +161,7 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             "source_manifest_id": metadata_before["source_manifest_id"],
             "started_at_utc": started_at, "completed_at_utc": completed_at,
             "runtime": {"python": platform.python_version(), "spark": pyspark.__version__,
-                        "java": spark_session.sparkContext._jvm.java.lang.System.getProperty("java.version")},
+                        "java": spark_session.sparkContext._jvm.java.lang.System.getProperty("java.version"), "provenance": runtime_provenance()},
             **snapshot_counts, **report_audit,
             "checks": {"source_contract": "passed", "metadata_stable": "passed", "report_invariants": "passed", "independent_snapshot_report_values": "passed"},
         }
@@ -187,6 +188,8 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
                 frame.unpersist()
             cached_frames.clear()
             spark_session.stop()
+        metrics["completed_at_utc"] = _now()
+        state["completed_at_utc"] = metrics["completed_at_utc"]
         _write_json(config.run_dir / "state.json", state)
         # Authoritative success marker is published last, with no fallible work after it.
         _write_json(config.run_dir / "metrics.json", metrics)

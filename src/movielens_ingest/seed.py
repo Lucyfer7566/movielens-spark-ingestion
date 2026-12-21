@@ -156,26 +156,40 @@ def _verify_all_rows(mysql_connection, mongo_database, movies_path: Path, rating
 def load_ready_metadata(mysql_connection, mongo_database) -> dict:
     """Return shared ready metadata, rejecting absent, pending, or mismatched markers."""
     cursor = mysql_connection.cursor()
-    if _table_count_if_present(mysql_connection, "seed_metadata") == 0:
+    if _table_count_if_present(mysql_connection, "seed_metadata") != 1:
         cursor.close()
-        raise SeedError("MySQL seed metadata is absent")
+        raise SeedError("MySQL seed metadata must contain exactly one record")
     cursor.execute(
         "SELECT dataset,source_manifest_id,movies_rows,ratings_rows,status "
         "FROM seed_metadata WHERE record_key='active'"
     )
     mysql_row = cursor.fetchone()
     cursor.close()
+    if mongo_database["seed_metadata"].count_documents({}) != 1:
+        raise SeedError("MongoDB seed metadata must contain exactly one record")
     mongo_row = mongo_database["seed_metadata"].find_one({"_id": "active"})
     if not mysql_row or not mongo_row:
         raise SeedError("seed metadata is absent from one or both databases")
     mysql_data = {
         "dataset": mysql_row[0],
-        "source_manifest_id": mysql_row[1].strip(),
-        "movies_rows": int(mysql_row[2]),
-        "ratings_rows": int(mysql_row[3]),
+        "source_manifest_id": mysql_row[1],
+        "movies_rows": mysql_row[2],
+        "ratings_rows": mysql_row[3],
         "status": mysql_row[4],
     }
     mongo_data = {key: mongo_row.get(key) for key in mysql_data}
+    # Validate each database independently: Python equality aliases bool/float/int.
+    for data in (mysql_data, mongo_data):
+        if data["dataset"] not in ("fixture", "movielens"):
+            raise SeedError("seed metadata has an unsupported dataset")
+        source_id = data["source_manifest_id"]
+        if not isinstance(source_id, str) or not re.fullmatch(r"[0-9a-f]{64}", source_id):
+            raise SeedError("seed metadata has an invalid source manifest ID")
+        for field, minimum in (("movies_rows", 1), ("ratings_rows", 0)):
+            if type(data[field]) is not int or data[field] < minimum:
+                raise SeedError("seed metadata has invalid row counts")
+        if data["status"] != "ready":
+            raise SeedError("seed metadata is not ready in both databases")
     if mysql_data != mongo_data:
         raise SeedError("MySQL and MongoDB seed metadata do not match")
     if mysql_data["status"] != "ready":

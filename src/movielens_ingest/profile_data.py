@@ -24,6 +24,9 @@ def _rows(path: Path, required: set[str]):
         raise DataValidationError(f"Cannot open {path.name}: {exc}") from exc
     try:
         reader = csv.DictReader(handle, strict=True)
+        headers = reader.fieldnames or []
+        if len(headers) != len(set(headers)):
+            raise DataValidationError(f"{path.name}: duplicate CSV column headers")
         missing = required - set(reader.fieldnames or ())
         if missing:
             raise DataValidationError(f"{path.name}: missing required columns: {', '.join(sorted(missing))}")

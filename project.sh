@@ -11,6 +11,17 @@ fi
 cmd="${1:-}"; shift || true
 [[ "$COMPOSE_PROJECT" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]] || { echo 'Invalid Compose project name' >&2; exit 2; }
 compose() { LOCAL_UID="$(id -u)" LOCAL_GID="$(id -g)" docker compose --project-name "$COMPOSE_PROJECT" "$@"; }
+pinned_compose() {
+  local image_id override code
+  image_id="$(docker image inspect bda501/movielens-spark:local --format '{{.Id}}')"
+  [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo 'Missing immutable runtime image ID' >&2; return 2; }
+  mkdir -p "$ROOT/.superpowers"
+  override="$(mktemp "$ROOT/.superpowers/pinned-compose.XXXXXX.yaml")"
+  printf 'services:\n  spark-job:\n    image: "%s"\n' "$image_id" > "$override"
+  if LOCAL_UID="$(id -u)" LOCAL_GID="$(id -g)" docker compose -f "$ROOT/compose.yaml" -f "$override" --project-name "$COMPOSE_PROJECT" run --rm --no-deps -e BDA501_IMAGE_ID="$image_id" "$@"; then code=0; else code=$?; fi
+  rm -f "$override"
+  return "$code"
+}
 case "$cmd" in
   init)
     if [[ -e .env ]]; then echo '.env already exists; refusing to overwrite' >&2; exit 2; fi
@@ -37,7 +48,7 @@ for d in ("data/raw", "data/manifests", "outputs", "docs/evidence"):
 print("Created .env (0600) and project directories; secret values were not displayed.")
 PY
     ;;
-  build) compose build spark-job ;;
+  build) compose build --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" spark-job ;;
   up) compose up -d --wait mysql mongo ;;
   status) compose ps ;;
   down) compose down ;;
@@ -80,11 +91,11 @@ PY
       esac
     done
     [[ -n "$dataset" && -n "$run_id" ]] || { usage >&2; exit 2; }
-    compose run --rm --no-deps spark-job python -m movielens_ingest.pipeline \
+    pinned_compose spark-job python -m movielens_ingest.pipeline \
       --dataset "$dataset" --run-id "$run_id"
     ;;
   verify)
-    compose run --rm --no-deps -v "$ROOT/data:/workspace/data:ro" -v "$ROOT/tests/fixtures:/workspace/tests/fixtures:ro" spark-job python -m movielens_ingest.verifier "$@"
+    pinned_compose -v "$ROOT/data:/workspace/data:ro" -v "$ROOT/tests/fixtures:/workspace/tests/fixtures:ro" spark-job python -m movielens_ingest.verifier "$@"
     ;;
   test)
     suite=unit
@@ -111,7 +122,7 @@ PY
     runner=spark-job
     [[ "$suite" == unit ]] || runner=seed-job
     compose run --rm "${deps[@]}" -e PYTHONPATH=/opt/app/src \
-      -v "$ROOT/src:/opt/app/src:ro" -v "$ROOT/tests:/workspace/tests:ro" \
+      -v "$ROOT/src:/opt/app/src:ro" -v "$ROOT/tests:/workspace/tests:ro" -v "$ROOT/scripts:/workspace/scripts:ro" \
       "$runner" python -m pytest -q -p no:cacheprovider "$test_path"
     ;;
   smoke)
