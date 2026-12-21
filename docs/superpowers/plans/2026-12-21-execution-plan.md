@@ -122,10 +122,10 @@ movielens-spark-ingestion/
 
 **Files:** `scripts/seed.py`, `tests/integration/test_seed.py`, bổ sung CLI `seed`. **Consumes:** profile/manifest. **Produces:** hai DB có dữ liệu và manifest ready trong DB.
 
-- [ ] Viết integration test fail: seed fixture cho đúng 3/3; seed lần hai bị từ chối; file lỗi không ghi vào cả hai nguồn. Định nghĩa readiness: một record metadata trong mỗi DB mang cùng source manifest ID, chỉ đánh dấu ready sau đối chiếu cả hai nguồn; ingest yêu cầu cả hai ID bằng nhau. Metadata không phải nguồn nghiệp vụ thứ ba.
-- [ ] Implement seed, validation trước ghi, batch insert, unique index và metadata. Nguồn không trống thì từ chối mặc định, không có truncate/drop tự động. Nếu một nguồn lỗi giữa chừng, không ready; không tuyên bố seed là distributed transaction.
-- [ ] Kiểm integration test PASS và số đếm SQL/Mongo. Đối chiếu **toàn fixture** gồm giá trị, không chỉ counts. Chạy thử trường hợp seed dở dang trong namespace disposable; ghi cách phục hồi namespace đó, không đụng volume khác.
-- [ ] Commit `feat: seed validated datasets with source readiness markers`. **Đạt:** seed lặp an toàn, metadata thống nhất, không ingest nguồn dở dang.
+- [x] Viết integration test fail: seed fixture cho đúng 3/3; seed lần hai bị từ chối; file lỗi không ghi vào cả hai nguồn. Định nghĩa readiness: một record metadata trong mỗi DB mang cùng source manifest ID, chỉ đánh dấu ready sau đối chiếu cả hai nguồn; ingest yêu cầu cả hai ID bằng nhau. Metadata không phải nguồn nghiệp vụ thứ ba.
+- [x] Implement seed, validation trước ghi, batch insert, unique index và metadata. Nguồn không trống thì từ chối mặc định, không có truncate/drop tự động. Nếu một nguồn lỗi giữa chừng, không ready; không tuyên bố seed là distributed transaction.
+- [x] Kiểm integration test PASS và số đếm SQL/Mongo. Đối chiếu **toàn fixture** gồm giá trị, không chỉ counts. Chạy thử trường hợp seed dở dang trong namespace disposable; ghi cách phục hồi namespace đó, không đụng volume khác.
+- [x] Commit `feat: seed validated datasets with source readiness markers`. **Đạt:** seed lặp an toàn, metadata thống nhất, không ingest nguồn dở dang.
 
 ### Task 5 — Ingest, snapshot, validation và run lifecycle
 

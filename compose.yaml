@@ -55,6 +55,35 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_DATABASE: ${MYSQL_DATABASE:?}
+      MYSQL_READ_USER: ${MYSQL_READ_USER:?}
+      MYSQL_READ_PASSWORD: ${MYSQL_READ_PASSWORD:?}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_DATABASE: ${MONGO_DATABASE:?}
+      MONGO_READ_USER: ${MONGO_READ_USER:?}
+      MONGO_READ_PASSWORD: ${MONGO_READ_PASSWORD:?}
+      HOME: /tmp
+      JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+    depends_on:
+      mysql: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+    networks: [project-net]
+    volumes:
+      - ./outputs:/workspace/outputs
+    command: ["python", "-c", "print('spark-job image ready')"]
+
+  seed-job:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: "0:0"
+    image: bda501/movielens-spark:local
+    environment:
+      LOCAL_UID: "${LOCAL_UID:-1000}"
+      LOCAL_GID: "${LOCAL_GID:-1000}"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?}
       MYSQL_SEED_USER: ${MYSQL_SEED_USER:?}
       MYSQL_SEED_PASSWORD: ${MYSQL_SEED_PASSWORD:?}
       MYSQL_READ_USER: ${MYSQL_READ_USER:?}
@@ -74,7 +103,7 @@ services:
     networks: [project-net]
     volumes:
       - ./outputs:/workspace/outputs
-    command: ["python", "-c", "print('spark-job image ready')"]
+    command: ["python", "-c", "print('seed-job image ready')"]
 
 networks:
   project-net:

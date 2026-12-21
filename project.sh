@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 COMPOSE_PROJECT="bda501-movielens"
-usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|download|profile|test --suite unit|integration|e2e|all|smoke}'; }
+usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|download|profile|seed --dataset fixture|movielens|test --suite unit|integration|e2e|all|smoke}'; }
 if [[ "${1:-}" == "--project" ]]; then
   [[ $# -ge 3 ]] || { usage >&2; exit 2; }
   COMPOSE_PROJECT="$2"; shift 2
@@ -50,6 +50,26 @@ PY
       python -m movielens_ingest.profile_data \
       --movies /workspace/data/raw/movies.csv --ratings /workspace/data/raw/ratings.csv
     ;;
+  seed)
+    dataset=fixture
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --dataset) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; dataset="$2"; shift 2 ;;
+        *) echo "Unknown seed option: $1" >&2; usage >&2; exit 2 ;;
+      esac
+    done
+    case "$dataset" in
+      fixture)
+        compose run --rm -v "$ROOT/tests/fixtures:/workspace/tests/fixtures:ro" seed-job \
+          python -m movielens_ingest.seed --dataset fixture --project-root /workspace
+        ;;
+      movielens)
+        compose run --rm -v "$ROOT/data:/workspace/data:ro" seed-job \
+          python -m movielens_ingest.seed --dataset movielens --project-root /workspace
+        ;;
+      *) echo "Invalid dataset: $dataset" >&2; exit 2 ;;
+    esac
+    ;;
   test)
     suite=unit
     while [[ $# -gt 0 ]]; do
@@ -65,13 +85,17 @@ PY
       all) test_path=tests ;;
       *) echo "Invalid test suite: $suite" >&2; exit 2 ;;
     esac
-    compose run --rm --no-deps -e PYTHONPATH=/opt/app/src \
+    deps=()
+    [[ "$suite" == unit ]] && deps+=(--no-deps)
+    runner=spark-job
+    [[ "$suite" == unit ]] || runner=seed-job
+    compose run --rm "${deps[@]}" -e PYTHONPATH=/opt/app/src \
       -v "$ROOT/src:/opt/app/src:ro" -v "$ROOT/tests:/workspace/tests:ro" \
-      spark-job python -m pytest -q -p no:cacheprovider "$test_path"
+      "$runner" python -m pytest -q -p no:cacheprovider "$test_path"
     ;;
   smoke)
-    compose run --rm --no-deps spark-job python -m movielens_ingest.smoke --phase probe
-    compose run --rm spark-job python -m movielens_ingest.smoke --phase verify
+    compose run --rm --no-deps seed-job python -m movielens_ingest.smoke --phase probe
+    compose run --rm seed-job python -m movielens_ingest.smoke --phase verify
     ;;
   *) usage >&2; exit 2 ;;
 esac
