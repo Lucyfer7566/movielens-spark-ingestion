@@ -3,5 +3,8 @@
   "report_pdf_readback": "passed",
   "report_pages": 9,
   "accepted_run_id": "movielens-05",
-  "visual_review": "all pages rasterized; see local .superpowers/render/; reviewed separately"
+  "visual_review": "all pages rasterized; see local .superpowers/render/; reviewed separately",
+  "slide_count": 10,
+  "slide_notes": "all 10 present",
+  "slides_pdf_readback": "passed"
 }
