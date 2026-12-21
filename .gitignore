@@ -19,6 +19,7 @@ data/raw/*
 !data/raw/.gitkeep
 # The full upstream README is fetched with the dataset; track its hash/license excerpt in source.json.
 data/manifests/upstream-README.txt
+data/manifests/source.json
 outputs/*
 !outputs/.gitkeep
 

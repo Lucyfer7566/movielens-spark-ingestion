@@ -9,7 +9,7 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 scratch=Path.home()/'.hermes/cache/scratch'
 clone=scratch/f'bda501-repro-{time.time_ns()}'
-project='bda501-repro'
+project=os.environ.get('REPRO_PROJECT','bda501-repro')
 # Never reuse or delete a pre-existing project's containers/volumes.
 existing=subprocess.check_output(['docker','volume','ls','--filter',f'label=com.docker.compose.project={project}','-q'],text=True)
 if existing.strip(): raise RuntimeError('bda501-repro volumes already exist; use a different namespace after review')
