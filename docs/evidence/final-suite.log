@@ -1,0 +1,10 @@
+...............................................................          [100%]
+63 passed in 68.84s (0:01:08)
+ Container bda501-seed-cli-mongo-1  Running
+ Container bda501-seed-cli-mysql-1  Running
+..s...                                                                   [100%]
+5 passed, 1 skipped in 29.22s
+ Container bda501-seed-cli-mongo-1  Running
+ Container bda501-seed-cli-mysql-1  Running
+....                                                                     [100%]
+4 passed in 28.77s
