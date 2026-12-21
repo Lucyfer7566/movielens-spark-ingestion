@@ -1,3 +1,5 @@
+> Review lịch sử của bản trước. Kết luận hiện tại và việc đóng metadata finding: xem `docs/review/audit-v2.md`.
+
 # Review độc lập cuối — phạm vi a80eca4..7f4437b
 
 Reviewer độc lập read-only, model gpt-6.1-sol-900k, không thay checkout/index/HEAD hoặc DB. Reviewer đọc code, spec, evidence, DOCX/PDF/PPTX và contact sheets; chạy unit suite 56 passed ở bản trước sửa. Không phát hiện Critical. Verdict ban đầu: With fixes.

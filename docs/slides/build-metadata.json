@@ -1,0 +1,241 @@
+{
+  "accepted_run_id": "academic-03",
+  "report_source": "docs/report/BaoCao.md",
+  "report_chapters": [
+    "1. Introduction",
+    "2. Related Works & Theoretical Background",
+    "3. Data",
+    "4. System Design & Architecture",
+    "5. Methodology & Implementation",
+    "6. Testing & Experimental Setup",
+    "7. Results & Analysis",
+    "8. Critical Discussion",
+    "9. Conclusion & Future Work",
+    "10. References"
+  ],
+  "style": "Material-inspired 3 light; Roboto; surface/container/on-surface/primary roles; editable data tables and charts",
+  "slides": [
+    {
+      "title": "Ingest data from MySQL, MongoDB to Spark",
+      "report_sections": [
+        "1. Introduction"
+      ],
+      "required_text": [
+        "25MS13292",
+        "25MS13293",
+        "25MS13295",
+        "25MS13296"
+      ],
+      "chart_values": []
+    },
+    {
+      "title": "Bài toán không chỉ là đếm đủ dòng",
+      "report_sections": [
+        "1.2. Problem Statement",
+        "1.3. Motivation, mục tiêu và câu hỏi đánh giá"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Cơ sở liên quan: dữ liệu, mô hình và vị trí đồ án",
+      "report_sections": [
+        "2.1. Công trình liên quan và định vị đồ án",
+        "2.2. Ingestion đa nguồn và lựa chọn phương án"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Dữ liệu nhỏ, nhưng hợp đồng phải rõ",
+      "report_sections": [
+        "3.1. Nguồn gốc và đặc điểm",
+        "3.2. Cấu trúc và định dạng"
+      ],
+      "required_text": [
+        "9.742",
+        "100.836",
+        "610"
+      ],
+      "chart_values": []
+    },
+    {
+      "title": "Điểm 4 xuất hiện nhiều nhất, không đồng nghĩa chất lượng cao nhất",
+      "report_sections": [
+        "3.4. Phân bố và giới hạn diễn giải"
+      ],
+      "required_text": [],
+      "chart_values": [
+        [
+          1370,
+          2811,
+          1791,
+          7551,
+          5550,
+          20047,
+          13136,
+          26818,
+          8551,
+          13211
+        ]
+      ]
+    },
+    {
+      "title": "Nhiều phim có ít lượt chấm; 18 phim không có lượt nào",
+      "report_sections": [
+        "3.4. Phân bố và giới hạn diễn giải",
+        "7.1. Các chức năng đã hoàn thành và đối chiếu dữ liệu"
+      ],
+      "required_text": [
+        "18"
+      ],
+      "chart_values": [
+        [
+          18,
+          6456,
+          1147,
+          886,
+          799,
+          302,
+          128,
+          6
+        ]
+      ]
+    },
+    {
+      "title": "Ba miền trách nhiệm, hai nguồn nghiệp vụ",
+      "report_sections": [
+        "4.2. Kiến trúc tổng thể và luồng dữ liệu"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Tách module theo ranh giới có thể kiểm thử",
+      "report_sections": [
+        "4.3. Module và tương tác",
+        "5.3. Kiểm hợp đồng trước và sau materialization"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Group trước, LEFT JOIN sau; NULL không phải 0",
+      "report_sections": [
+        "5.1. Mô hình xử lý và công thức",
+        "2.3. Mô hình quan hệ, aggregation và LEFT JOIN"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Một run chỉ success sau các gate cuối",
+      "report_sections": [
+        "4.4. Readiness, lifecycle và lựa chọn kiến trúc",
+        "5.5. Các vấn đề kỹ thuật và giải pháp"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Thiết lập thực nghiệm và giới hạn phép đo",
+      "report_sections": [
+        "6.1. Phần cứng, phần mềm và cấu hình",
+        "6.3. Evaluation Metrics và điều kiện tái lập"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Kiểm thử theo lớp; skip được ghi riêng",
+      "report_sections": [
+        "6.2. Thiết kế kiểm thử theo lớp",
+        "7.2. Kết quả test và ý nghĩa của lỗi được phát hiện"
+      ],
+      "required_text": [],
+      "chart_values": [
+        [
+          117,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "title": "Bảo toàn cả số lượng và nội dung",
+      "report_sections": [
+        "7.1. Các chức năng đã hoàn thành và đối chiếu dữ liệu"
+      ],
+      "required_text": [
+        "9.742",
+        "100.836"
+      ],
+      "chart_values": []
+    },
+    {
+      "title": "Hai khoảng đo không tạo thành benchmark",
+      "report_sections": [
+        "7.3. Quan sát thời gian và tính lặp lại"
+      ],
+      "required_text": [],
+      "chart_values": [
+        [
+          30.306791,
+          31.373463
+        ]
+      ]
+    },
+    {
+      "title": "Rà lại gate kiểm chứng, không chỉ happy path",
+      "report_sections": [
+        "5.5. Các vấn đề kỹ thuật và giải pháp",
+        "7.4. Mức độ đáp ứng yêu cầu"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Trade-offs: phù hợp đồ án không đồng nghĩa production",
+      "report_sections": [
+        "8.2. Trade-offs của thiết kế",
+        "8.3. Hạn chế, vấn đề chưa giải quyết và đe dọa tính hợp lệ"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Kết luận theo RQ và hướng phát triển có ưu tiên",
+      "report_sections": [
+        "9.1. Kết luận",
+        "9.2. Hướng phát triển có thứ tự ưu tiên"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Demo: nguồn thật → run mới → kết quả đã đối chiếu",
+      "report_sections": [
+        "6.3. Evaluation Metrics và điều kiện tái lập",
+        "7.3. Quan sát thời gian và tính lặp lại"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Tài liệu tham khảo",
+      "report_sections": [
+        "10. References"
+      ],
+      "required_text": [],
+      "chart_values": []
+    },
+    {
+      "title": "Tài liệu tham khảo — tiếp",
+      "report_sections": [
+        "10. References"
+      ],
+      "required_text": [],
+      "chart_values": []
+    }
+  ]
+}

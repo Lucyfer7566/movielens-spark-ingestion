@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "independent_snapshot_report_values": "passed",
+    "metadata_stable": "passed",
+    "report_invariants": "passed",
+    "source_contract": "passed"
+  },
+  "completed_at_utc": "2026-12-21T09:18:48.024657+00:00",
+  "dataset": "movielens",
+  "distinct_users": 610,
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "report_rows": 9742,
+  "run_id": "academic-01",
+  "runtime": {
+    "java": "17.0.21.1",
+    "provenance": {
+      "code_revision": "c72079983e4ceaf98636f907869f582a30aa8248",
+      "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
+      "image_id": "sha256:922cffef41639fb1c88afa8de1222d908540d1da09b42b4f77c15ffb96176da0",
+      "observed_package_sha256": "48d3e2e23ca87351d1ace426daf4bdbc27287cc5f3f3a799d31bec3d594f8db8",
+      "package_sha256": "48d3e2e23ca87351d1ace426daf4bdbc27287cc5f3f3a799d31bec3d594f8db8"
+    },
+    "python": "3.12.16",
+    "spark": "3.5.10"
+  },
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "started_at_utc": "2026-12-21T09:18:18.259105+00:00",
+  "status": "success",
+  "total_rating_count": 100836,
+  "unrated_movies": 18
+}

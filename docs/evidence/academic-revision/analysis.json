@@ -1,0 +1,125 @@
+{
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "distinct_users": 610,
+  "unrated_movies": 18,
+  "rated_movies": 9724,
+  "coverage_percent": 99.8152330117019,
+  "rating_distribution": [
+    {
+      "rating": 0.5,
+      "count": 1370,
+      "percent": 1.3586417549287952
+    },
+    {
+      "rating": 1.0,
+      "count": 2811,
+      "percent": 2.787694870879448
+    },
+    {
+      "rating": 1.5,
+      "count": 1791,
+      "percent": 1.776151374509104
+    },
+    {
+      "rating": 2.0,
+      "count": 7551,
+      "percent": 7.4883970010710454
+    },
+    {
+      "rating": 2.5,
+      "count": 5550,
+      "percent": 5.503986671426872
+    },
+    {
+      "rating": 3.0,
+      "count": 20047,
+      "percent": 19.880796540917924
+    },
+    {
+      "rating": 3.5,
+      "count": 13136,
+      "percent": 13.027093498353763
+    },
+    {
+      "rating": 4.0,
+      "count": 26818,
+      "percent": 26.59566028005871
+    },
+    {
+      "rating": 4.5,
+      "count": 8551,
+      "percent": 8.48010631123805
+    },
+    {
+      "rating": 5.0,
+      "count": 13211,
+      "percent": 13.101471696616288
+    }
+  ],
+  "ratings_per_movie": {
+    "mean": 10.350646684459043,
+    "median": 3.0,
+    "p90": 27.0,
+    "max": 329,
+    "bins": [
+      {
+        "bin": "0",
+        "movies": 18
+      },
+      {
+        "bin": "1–5",
+        "movies": 6456
+      },
+      {
+        "bin": "6–10",
+        "movies": 1147
+      },
+      {
+        "bin": "11–20",
+        "movies": 886
+      },
+      {
+        "bin": "21–50",
+        "movies": 799
+      },
+      {
+        "bin": "51–100",
+        "movies": 302
+      },
+      {
+        "bin": "101–250",
+        "movies": 128
+      },
+      {
+        "bin": ">250",
+        "movies": 6
+      }
+    ]
+  },
+  "rating_timestamp_min_utc": "1996-03-29T18:36:55+00:00",
+  "rating_timestamp_max_utc": "2018-09-24T14:27:30+00:00",
+  "run_observations": [
+    {
+      "run_id": "academic-03",
+      "elapsed_seconds": 30.306791,
+      "started_at_utc": "2026-12-21T09:41:33.299917+00:00",
+      "completed_at_utc": "2026-12-21T09:42:03.606708+00:00",
+      "status": "success"
+    },
+    {
+      "run_id": "academic-04",
+      "elapsed_seconds": 31.373463,
+      "started_at_utc": "2026-12-21T09:42:17.828018+00:00",
+      "completed_at_utc": "2026-12-21T09:42:49.201481+00:00",
+      "status": "success"
+    }
+  ],
+  "accepted_run_id": "academic-03",
+  "source_code_commit": "efd97d457be0170fa47354006cc9d921cdb40d93",
+  "notes": [
+    "Intervals in revised runs span pipeline start through owned Spark shutdown, before terminal publication; not whole-CLI elapsed time or connector throughput.",
+    "Two runs on one host do not establish reliability probabilities or performance confidence intervals.",
+    "Histograms describe interaction coverage, not movie quality or recommendation accuracy."
+  ]
+}

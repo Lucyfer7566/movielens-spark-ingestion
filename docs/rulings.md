@@ -15,6 +15,7 @@
 13. **Reviewer không chạy tests gây DB mutation; người thực thi chạy lại:** final fresh acceptance và full suite có artifact riêng. Chi phí: không suy rộng pass thành bảo đảm với nguồn ghi đồng thời.
 14. **Giữ branch local, không tự merge/push:** spec yêu cầu duyệt remote riêng. Chi phí: người dùng quyết định bước tích hợp và tên/visibility repo.
 
-## Minor hoãn
+## Quyết định cũ về metadata — đã được thay thế trong audit-v2
 
 Readiness reader chưa harden hoàn toàn cardinality đúng một marker, grammar SHA-256 và miền counts trước khi đọc dữ liệu. Seeder tạo cấu trúc đúng; pipeline kiểm contract/counts và verifier kiểm source manifest. Manual matching corruption cả hai marker có thể qua lớp readiness ban đầu. Đây là một hardening nhỏ được hoãn có công khai, không phải cam kết chống DB độc hại. Xem docs/review/final-review.md.
+**Cập nhật audit-v2:** cardinality, SHA grammar, dataset allowlist và count types đã được harden và kiểm regression tại revision `c720799`; đoạn trên là lịch sử quyết định, không còn là finding được hoãn ở bản hiện tại. Marker vẫn không phải chữ ký xác thực nguồn hoặc snapshot xuyên DB.

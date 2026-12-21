@@ -1,10 +1,45 @@
 {
+  "accepted_run_id": "academic-03",
+  "report_pages": 32,
+  "slide_count": 20,
   "report_docx_readback": "passed",
   "report_pdf_readback": "passed",
-  "report_pages": 9,
-  "accepted_run_id": "movielens-final-01",
-  "visual_review": "all pages rasterized; see local .superpowers/render/; reviewed separately",
-  "slide_count": 10,
-  "slide_notes": "all 10 present",
-  "slides_pdf_readback": "passed"
+  "slides_pdf_readback": "passed",
+  "visual_review": "separate gate: academic-revision/visual-review.json",
+  "academic_checks": {
+    "report": {
+      "status": "passed",
+      "chapter_count": 10,
+      "report_pages": 32,
+      "figures": 6,
+      "tables": 13,
+      "reference_count": 12,
+      "toc_fields_refreshed": true,
+      "docx_pdf_table_cells": "all compared",
+      "accepted_run_id": "academic-03",
+      "team_student_ids": [
+        "25MS13292",
+        "25MS13293",
+        "25MS13295",
+        "25MS13296"
+      ],
+      "visual_review": "not inferred by this script; see academic-revision/visual-review.json"
+    },
+    "slides": {
+      "status": "passed",
+      "slide_count": 20,
+      "editable_tables": 9,
+      "editable_charts": 4,
+      "style": "Material-inspired 3 light; Roboto; surface/container/on-surface/primary roles; editable data tables and charts",
+      "accepted_run_id": "academic-03",
+      "notes_traceable_to_report": true,
+      "visual_review": "separate manual raster review required"
+    },
+    "artifact_sha256": {
+      "docs/report/BaoCao.docx": "1e275908323c4de5b31f85f87d04484d63565eb231db69cc7a2f19f28a6843a0",
+      "docs/report/BaoCao.pdf": "7c1d1ea4070dbe6419b6738e4fc292dd5511fcb606ddc95aa9e4aa137a0cd9b4",
+      "docs/slides/ThuyetTrinh.pptx": "4ac20002e11786bc77ae77f1b3228b3fc654fc882b511e498df38031debdb2de",
+      "docs/slides/ThuyetTrinh.pdf": "8a542fdb17224b78686925ffa978c7b6a29e18508e76f6445259d86d2acd9d41"
+    }
+  }
 }

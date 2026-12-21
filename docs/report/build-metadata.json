@@ -1,0 +1,61 @@
+{
+  "report_chapters": [
+    "1. Introduction",
+    "2. Related Works & Theoretical Background",
+    "3. Data",
+    "4. System Design & Architecture",
+    "5. Methodology & Implementation",
+    "6. Testing & Experimental Setup",
+    "7. Results & Analysis",
+    "8. Critical Discussion",
+    "9. Conclusion & Future Work",
+    "10. References"
+  ],
+  "figures": [
+    "../assets/academic/rating_distribution.png",
+    "../assets/academic/coverage_distribution.png",
+    "../assets/academic/architecture.png",
+    "../assets/academic/lifecycle.png",
+    "../assets/academic/test_results.png",
+    "../assets/academic/run_intervals.png"
+  ],
+  "tables": [
+    "Bảng 2.1. So sánh định tính các phương án cho phạm vi đồ án",
+    "Bảng 3.1. Các trường được sử dụng và ánh xạ giữa nguồn",
+    "Bảng 3.2. Profile trên bản CSV thực tế",
+    "Bảng 4.1. Yêu cầu và tiêu chí kiểm chứng",
+    "Bảng 4.2. Phân chia trách nhiệm trong mã nguồn",
+    "Bảng 5.1. Phiên bản runtime ghi trong evidence",
+    "Bảng 6.1. Môi trường quan sát trên host thực nghiệm",
+    "Bảng 6.2. Các lớp test case và kết quả mong đợi",
+    "Bảng 7.1. Bảo toàn dữ liệu qua các lớp",
+    "Bảng 7.2. Ví dụ đối chiếu nội dung; chỉ làm tròn average khi hiển thị",
+    "Bảng 7.3. Hai quan sát cùng nguồn trên một host",
+    "Bảng 7.4. Truy vết câu hỏi và yêu cầu đến bằng chứng thực nghiệm",
+    "Bảng 8.1. Lợi ích và chi phí của các quyết định chính"
+  ],
+  "accepted_run_id": "academic-03",
+  "team": [
+    "25MS13292",
+    "25MS13293",
+    "25MS13295",
+    "25MS13296"
+  ],
+  "references": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "report_body_font": "Tinos 13 pt; serif metric-compatible Times family",
+  "line_spacing": 1.5,
+  "note": "PDF and TOC must be generated/updated by export_office.py via LibreOffice, not by a separate PDF composition."
+}

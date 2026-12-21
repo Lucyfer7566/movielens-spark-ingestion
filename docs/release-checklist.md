@@ -1,34 +1,25 @@
-# Release checklist — hoàn tất phạm vi kỹ thuật
+# Release checklist — bản sửa học thuật / audit-v2
 
-Run chuẩn: `movielens-final-01`; run lặp: `movielens-final-02`. Dữ liệu chỉ được công nhận thành công khi có metrics success và verifier passed.
+Runtime logic: `efd97d457be0170fa47354006cc9d921cdb40d93`. Run chuẩn `academic-03`, lặp `academic-04`. Các `movielens-final-*` là evidence lịch sử bị thay thế sau khi phát hiện provenance mâu thuẫn; không sửa hash cũ để hợp thức hóa.
 
-| Gate | Trạng thái / bằng chứng |
+| Gate | Kết quả / bằng chứng hiện tại |
 |---|---|
-| Hai connector đọc DB thật | PASS — smoke thực và hai MovieLens runs |
-| Seed an toàn / partial failure | PASS — Task 4, test opt-in namespace riêng |
-| Unit / integration / E2E | PASS — 63 / 5 / 4; 1 opt-in skip được ghi riêng |
-| Từng DB ngừng / credential / pending / trùng ID | PASS — fixture acceptance log và E2E |
-| CSV–DB–Parquet–report values | PASS — toàn bộ dữ liệu run chuẩn |
-| MovieLens chạy lặp | PASS — 9.742 rows; counts/title exact, avg 1e-9 |
-| Clone sạch cùng host | PASS — bda501-repro-final, cache được ghi rõ |
-| Word/PDF | PASS — 9 trang, export cùng nội dung, readback và nhìn toàn bộ trang |
-| PPTX/PDF/notes | PASS — 10 slides, notes đầy đủ, nhìn toàn bộ slides |
-| Demo namespace riêng | PASS — demo-final-01; read nguồn thật → run → verify, đã dừng containers |
-| Reviewer độc lập | PASS — review độc lập; 3 Important sửa RED→GREEN, suite xanh, rerun MovieLens; 1 Minor công khai hoãn |
-| Git hygiene / local commit cuối | PASS — quét tracked paths và .env secrets, kể cả Office ZIP; local commits, không remote |
-| Remote / merge | KHÔNG THỰC HIỆN — chờ người dùng duyệt riêng |
+| Hai connector đọc DB thật | PASS — accepted/repeat, CSV–DB–Parquet đầy đủ giá trị |
+| Seed an toàn / partial failure | PASS — regression/integration và opt-in riêng `bda501-partial-academic-v2`, 1 passed |
+| Unit / integration / E2E | PASS — 117 / 5 / 4; 1 opt-in skip riêng trong suite |
+| Từng DB ngừng / lỗi / credentials | PASS — DB bị dừng thực, CLI exit2, secret scan; fixture/acceptance.log |
+| Repeat report | PASS — 9.742 rows, title/count exact, avg abs_tol1e-9 |
+| Runtime provenance | PASS — image content ID pin trước run; revision/fingerprint ghi lúc build và so package bytes thực |
+| Clone sạch cùng host | PASS — `bda501-repro-academic-v2`, secrets/download/volumes/output mới, cache Docker được công khai |
+| Demo | PASS — `demo-academic-02`, đã run và verify, containers dừng, volumes giữ |
+| DOCX/PDF học thuật | PASS programmatic — 10 chương, 32 trang, 6 hình, 13 bảng, 12 references; mọi cell DOCX/PDF so matrix |
+| PPTX/PDF | PASS programmatic — 20 slide light Material-inspired, 9 bảng, 4 charts editable, notes truy report |
+| Visual toàn bộ artifacts | PASS — parent đã xem toàn bộ bản cuối, sửa slide10 và paragraph tail; gate `academic-revision/visual-review.json` gắn SHA PDF |
+| Release/hygiene | Chỉ PASS sau `check_hygiene.py` và `verify_release.py`; xem JSON, không dựa bảng này |
+| Remote / merge | KHÔNG THỰC HIỆN — chưa được người dùng phê duyệt |
 
-## Việc hành chính và giới hạn không được giả báo PASS
+Tên/MSSV 4 thành viên đã điền theo ảnh trong `docs/team.json`, không đưa email/ngày sinh hoặc tự bịa phân công. Giảng viên và rubric/mẫu bìa chưa được cung cấp; không giả báo đã đáp ứng mẫu trường.
 
-- Chưa có 4 tên/MSSV, giảng viên, lớp/học kỳ: giữ `[CẦN ĐIỀN]` trên bìa và slides.
-- Chưa có rubric/mẫu bìa: nhóm phải đối chiếu trước nộp; Java 17 đã kiểm thực tế nhưng chưa biết có yêu cầu riêng Java 11 không.
-- Chưa kiểm trên máy thành viên khác/Windows/macOS, không gọi clone cùng host là kiểm đa nền tảng.
-- Không benchmark, không cluster, không transaction xuyên DB, nguồn phải bất biến; verifier collect về driver dành cho tập nhỏ.
-- Giữ nhánh local `feat/movielens-ingestion`; không tự merge/push. Trước khi tạo remote cần người dùng chọn tên repo và private/public. Sau khi được duyệt mới cấu hình origin và push nhánh; không tự tạo repo public.
+Giới hạn: chỉ một Linux host, nguồn bất biến; không transaction/snapshot xuyên DB, benchmark so framework, streaming hoặc cluster. Verifier collect dùng cho dữ liệu nhỏ; chưa kiểm PowerPoint native trên máy thành viên khác. Pyright ngoài document venv có thể báo missing imports; imports document packages trong venv đã được thực thi thành công, không cài thêm vào Python Hermes/Hadoop để che cảnh báo.
 
-## Lệnh bàn giao
-
-Xem README để chạy lại. Máy hiện tại đã seed MovieLens: dùng `./project.sh up`, `run --dataset movielens --run-id ID_MOI`, `verify --run-id ID_MOI`, `down`; không seed lại. `docs/demo/demo.md` có lệnh đọc hai DB bằng read accounts và hướng xử lý khi live lỗi.
-## Review và quyết định
-
-Xem `docs/review/final-review.md` cho findings/fix/tests và `docs/rulings.md` cho toàn bộ quyết định cùng chi phí nếu giả định sai. Minor hoãn: readiness metadata cardinality/grammar hardening; không nhận marker là chữ ký nguồn, không hỗ trợ DB bị sửa thủ công đồng thời. Gate hoàn thành kỹ thuật không thay việc nhóm điền thông tin hành chính và đối chiếu rubric.
+Hướng dẫn: README, `tools/documents/README.md`, `docs/demo/demo.md`, `docs/demo/qa.md`. Nguồn MovieLens hiện đã seed: `up` → `run --dataset movielens --run-id ID_MOI` → `verify --run-id ID_MOI` → `down`, không seed lại. Bằng chứng hiện tại và RED→GREEN nằm trong `docs/review/audit-v2.md`; review cũ được giữ đúng tính chất lịch sử.

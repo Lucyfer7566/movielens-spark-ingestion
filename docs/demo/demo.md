@@ -5,8 +5,8 @@
 - Docker hoạt động; kiểm `./project.sh --project bda501-demo status` sau `up`.
 - Không sửa DB trong khi run/verify. Nguồn phải có marker ready và checksum cùng bộ MovieLens.
 - Lần chuẩn bị đầu: `./project.sh --project bda501-demo up` rồi `./project.sh --project bda501-demo seed --dataset movielens`. Chỉ seed một lần vào namespace trống; nếu đã seed thì bỏ qua seed. Không seed lại để “refresh” và không xóa volume MovieLens.
-- Chọn run ID mới chưa có trong outputs. `demo-final-01` là lần đã diễn tập; buổi live dùng `demo-live-01` hoặc ID khác chưa dùng.
-- Có sẵn báo cáo, slides PDF và `docs/evidence/movielens-final-01/` để trình bày nếu live lỗi.
+- Chọn run ID mới chưa có trong outputs. `demo-academic-02` là lần đã diễn tập; buổi live dùng `demo-live-01` hoặc ID khác chưa dùng.
+- Có sẵn báo cáo, slides PDF và `docs/evidence/academic-03/` để trình bày nếu live lỗi.
 
 ## 1. Cho xem hai nguồn (1 phút)
 
@@ -40,7 +40,7 @@ Nêu kiểm bất biến và so toàn giá trị; clone sạch trên cùng host 
 
 ## Khi live lỗi
 
-Giữ run lỗi và mở `failure.json`; không nói run đã thành công. Nếu cần tiếp tục, trình bày artifact của run chuẩn `movielens-final-01`, nói rõ đó là **evidence đã chạy trước**. Dùng run ID mới sau khi sửa lỗi, không xóa/ghi đè run chuẩn. Nếu Docker không hoạt động, mở BaoCao.pdf và ThuyetTrinh.pdf; không tạo output giả.
+Giữ run lỗi và mở `failure.json`; không nói run đã thành công. Nếu cần tiếp tục, trình bày artifact của run chuẩn `academic-03`, nói rõ đó là **evidence đã chạy trước**. Dùng run ID mới sau khi sửa lỗi, không xóa/ghi đè run chuẩn. Nếu Docker không hoạt động, mở BaoCao.pdf và ThuyetTrinh.pdf; không tạo output giả.
 
 ## Phân vai đề xuất
 

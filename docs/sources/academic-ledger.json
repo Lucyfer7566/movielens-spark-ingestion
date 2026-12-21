@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://files.grouplens.org/papers/harper-tiis2015.pdf",
+      "title": "The MovieLens Datasets: History and Context",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "These preferences take the form of <user, item, rating, timestamp>",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://people.csail.mit.edu/matei/papers/2015/sigmod_spark_sql.pdf",
+      "title": "Spark SQL: Relational Data Processing in Spark",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "a dis-\ntributed collection of rows with the same schema.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://grouplens.org/datasets/movielens/latest",
+      "title": "MovieLens Latest Datasets",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "We will not archive or make available previously released",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://spark.apache.org/docs/3.5.10/sql-data-sources-jdbc.html",
+      "title": "JDBC To Other Databases — Spark 3.5.10",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "lowerBound and upperBound are just used to decide the\n partition stride, not for filtering the rows in table.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "url": "https://www.mongodb.com/docs/spark-connector/v10.x/batch-mode/batch-read",
+      "title": "Read Data from MongoDB — Spark Connector 10.x",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "When you load a Dataset or DataFrame without a schema, Spark samples the records to infer the schema of the collection.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "url": "https://spark.apache.org/docs/3.5.10/sql-ref-null-semantics.html",
+      "title": "NULL Semantics — Spark 3.5.10",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "Only exception to this rule is COUNT(*) function.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "url": "https://spark.apache.org/docs/3.5.10/sql-ref-syntax-qry-select-join.html",
+      "title": "JOIN — Spark 3.5.10",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "A left join returns all values from the left relation",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "url": "https://parquet.apache.org/docs/overview",
+      "title": "Apache Parquet Overview",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "Apache Parquet is an open source, column-oriented data file format designed for efficient data storage and retrieval.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "url": "https://docs.python.org/3/library/csv.html",
+      "title": "csv — CSV File Reading and Writing",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "Each row read from the csv file is returned as a list of strings.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "url": "https://docs.docker.com/compose/how-tos/networking",
+      "title": "Networking in Compose",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "Networked service-to-service communication uses the CONTAINER_PORT.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "url": "https://spark.apache.org/docs/3.5.10/sql-data-sources-csv.html",
+      "title": "CSV Files — Spark 3.5.10",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "A record with less/more tokens than schema is not a corrupted record to CSV.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "url": "https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html",
+      "title": "MovieLens Latest Small Dataset README",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "This is a development dataset.",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "url": "https://grouplens.org/datasets/movielens",
+      "title": "MovieLens — GroupLens dataset catalogue",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "recommended for education and development",
+          "added": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "url": "https://api.crossref.org/works/10.1145/2723372.2742797",
+      "title": "Crossref bibliographic record: Spark SQL",
+      "accessed": "2026-12-21",
+      "quotes": [
+        {
+          "text": "New York, NY, USA",
+          "added": "2026-12-21"
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 for name,source in [('report',ROOT/'docs/report/BaoCao.pdf'),('slides',ROOT/'docs/slides/ThuyetTrinh.pdf')]:
     if not source.exists(): continue
     out=ROOT/'.superpowers/render'/name;out.mkdir(parents=True,exist_ok=True)
+    for old in list(out.glob('page-*.png'))+list(out.glob('contact-*.png')):old.unlink()
     subprocess.run(['pdftoppm','-scale-to','1000','-png',str(source),str(out/'page')],check=True)
     paths=sorted(out.glob('page-*.png'))
     for start in range(0,len(paths),4):

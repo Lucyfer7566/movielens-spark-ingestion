@@ -1,0 +1,37 @@
+{
+  "review": "deleg_e8342240 substantive academic critique",
+  "status": "addressed",
+  "items": [
+    {
+      "finding": "stale metadata limitation and future work",
+      "resolution": "Current validation in5.5/7; real limits retained in8.3/9.2"
+    },
+    {
+      "finding": "missing requirement traceability and batch path",
+      "resolution": "Table7.4; source.json path in3.1 and accepted/repeat/revision in7"
+    },
+    {
+      "finding": "profile values repeated as observed",
+      "resolution": "Builder reads observed metrics/verification independently; asserts consistency"
+    },
+    {
+      "finding": "internal Java/rubric prose",
+      "resolution": "Replaced with verified experimental compatibility scope"
+    },
+    {
+      "finding": "sum formula and percentile population unclear",
+      "resolution": "Explicit sum equation; zero-count population and linear P90 rule"
+    },
+    {
+      "finding": "connector citations support own discovery incorrectly",
+      "resolution": "Official citations apply to mechanism; actual converter result points to regression file"
+    },
+    {
+      "finding": "bibliographic venue/pages missing",
+      "resolution": "Harper and SparkSQL venue/pages/DOI supplied from checked metadata"
+    }
+  ],
+  "final_accepted_run_id": "academic-03",
+  "numeric_evidence": "refreshed after final runtime correction, including clone and demo",
+  "visual_gate": "visual-review.json"
+}

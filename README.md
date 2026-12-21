@@ -4,13 +4,13 @@ MovieLens `ml-latest-small`: danh mục phim ở **MySQL**, lượt chấm ở *
 
 ## Kết quả đã kiểm chứng
 
-Run chuẩn **`movielens-final-01`**, chạy lặp `movielens-final-02`: **9.742 phim / 100.836 ratings / 610 users / 18 phim chưa chấm**. Đã so toàn bộ giá trị CSV–DB–Parquet và toàn bộ report bằng Python độc lập; hai run bằng nhau theo khóa với sai số avg `1e-9`. Xem `docs/evidence/accepted-run.json` và `docs/evidence/movielens-final-01/`.
+Run chuẩn **`academic-03`**, chạy lặp `academic-04`: **9.742 phim / 100.836 ratings / 610 users / 18 phim chưa chấm**. Đã so toàn bộ giá trị CSV–DB–Parquet và toàn bộ report bằng Python độc lập; hai run bằng nhau theo khóa với sai số avg `1e-9`. Xem `docs/evidence/accepted-run.json` và `docs/evidence/academic-03/`.
 
 ## Yêu cầu
 
 Linux x86_64, Bash, Python 3 chuẩn và Docker Engine + Docker Compose v2; tài khoản có quyền dùng Docker. Không cần Java/Spark/MySQL/Mongo trên host. Internet cần cho build lần đầu và tải dữ liệu; connectors nằm sẵn trong image sau build, không tải JAR lúc ingest. Dành đủ RAM cho hai DB và Spark; không tuyên bố đây là benchmark hoặc cluster phân tán.
 
-Đã kiểm trên cùng host Linux. Chưa kiểm Windows/macOS hoặc máy của thành viên khác. Runtime ghi tại `docs/evidence/runtime/software-versions.json`: Spark 3.5.10, Scala 2.12.18, Java 17, Python 3.12; MySQL 8.4, MongoDB 8.0. Image nền/DB pin theo digest, thư viện Python và connectors pin phiên bản. Gói apt và build tooling chưa có snapshot mirror nên không hứa build tương lai giống từng byte.
+Đã kiểm trên cùng host Linux. Chưa kiểm Windows/macOS hoặc máy của thành viên khác. Runtime ghi tại `docs/evidence/academic-03/software-versions.json`: Spark 3.5.10, Scala 2.12.18, Java 17, Python 3.12; MySQL 8.4, MongoDB 8.0. Image nền/DB pin theo digest, thư viện Python và connectors pin phiên bản. Gói apt và build tooling chưa có snapshot mirror nên không hứa build tương lai giống từng byte.
 
 ## Chạy mới từ đầu
 
@@ -88,7 +88,7 @@ Script tạo namespace tên duy nhất, build/up/seed fixture, chạy all tests,
 - `docs/slides/ThuyetTrinh.pptx`, speaker notes; `docs/demo/` cho demo và Q&A.
 - `docs/reproducibility.md`: bằng chứng clone sạch cùng host.
 - `docs/release-checklist.md`: gate nghiệm thu và giới hạn.
-- Tên/MSSV 4 thành viên, giảng viên và rubric chưa được cung cấp: điền các trường `[CẦN ĐIỀN]` trước khi nộp. Không coi các placeholder là danh tính thật.
+- Tên/MSSV 4 thành viên đã điền theo ảnh, lưu ở `docs/team.json`. Giảng viên và rubric/mẫu bìa chưa được cung cấp; nhóm đối chiếu trước khi nộp.
 
 ## Nguồn dữ liệu và điều kiện sử dụng
 

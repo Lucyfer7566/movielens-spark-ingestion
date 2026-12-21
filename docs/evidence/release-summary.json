@@ -1,13 +1,19 @@
 {
   "status": "passed",
-  "accepted_run_id": "movielens-final-01",
-  "logic_commit": "2297131cbb6af98ce6fb699d99c9c8f8496e9980",
-  "suite_passes": 72,
+  "accepted_run_id": "academic-03",
+  "logic_commit": "efd97d457be0170fa47354006cc9d921cdb40d93",
+  "runtime_image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
+  "suite_passes": 126,
   "suite_skipped": 1,
   "partial_seed_separate": "1 passed",
-  "report_pages": 9,
-  "slides": 10,
-  "review": "3 Important reproduced RED\u2192GREEN; no Critical; 1 metadata-hardening Minor deferred",
-  "repro_namespace": "bda501-repro-final",
-  "scope": "technical scope complete; names/student IDs/rubric and other-host checks remain user handoff items; no merge/push"
+  "report_pages": 32,
+  "slides": 20,
+  "report_chapters": 10,
+  "figures": 6,
+  "tables": 13,
+  "slide_charts": 4,
+  "repro_namespace": "bda501-repro-academic-v2",
+  "demo_run_id": "demo-academic-02",
+  "review": "A1–A7 addressed; runtime/schema/type/lifecycle regression gates and current acceptance; visual review bound to PDFs",
+  "scope": "same Linux host, immutable demo sources; no cross-DB transaction, benchmark or other-host claim; instructor/rubric not supplied; no merge/push"
 }

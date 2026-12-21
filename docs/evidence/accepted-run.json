@@ -1,14 +1,15 @@
 {
-  "accepted_run_id": "movielens-final-01",
-  "repeat_run_id": "movielens-final-02",
-  "compared_report_rows": 9742,
-  "comparison": "title/count exact, avg abs_tol=1e-9; NULL preserved",
+  "accepted_run_id": "academic-03",
+  "repeat_run_id": "academic-04",
   "status": "passed",
-  "code_commit": "2297131cbb6af98ce6fb699d99c9c8f8496e9980",
-  "runtime_image_id": "sha256:96b0e439fff48f63f67bfcd597f00611ca44d2407f7aec51ff330289b6cca693",
+  "compared_report_rows": 9742,
+  "code_commit": "efd97d457be0170fa47354006cc9d921cdb40d93",
+  "runtime_image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
+  "package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
+  "comparison": "full report logical values; title/count exact, avg abs_tol=1e-9; report bytes bound by verification",
   "tests": [
     {
-      "passed": 63,
+      "passed": 117,
       "skipped": 0
     },
     {
@@ -20,5 +21,5 @@
       "skipped": 0
     }
   ],
-  "note": "test totals taken from final fresh-namespace acceptance; opt-in partial-seed tested separately"
+  "provenance": "actual pinned runtime identity recorded before execution; historical final-01/02 provenance was contradictory and is superseded, not repaired"
 }

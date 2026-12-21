@@ -5,20 +5,27 @@
     "report_invariants": "passed",
     "source_contract": "passed"
   },
-  "completed_at_utc": "2026-12-21T07:53:04.135325+00:00",
+  "completed_at_utc": "2026-12-21T09:40:40.650700+00:00",
   "dataset": "fixture",
   "distinct_users": 2,
   "movies_rows": 3,
   "ratings_rows": 3,
   "report_rows": 3,
-  "run_id": "bda501-test-1797839387576567316-good",
+  "run_id": "bda501-test-1797845860649344955-good",
   "runtime": {
     "java": "17.0.21.1",
+    "provenance": {
+      "code_revision": "efd97d457be0170fa47354006cc9d921cdb40d93",
+      "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
+      "image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
+      "observed_package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
+      "package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6"
+    },
     "python": "3.12.16",
     "spark": "3.5.10"
   },
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
-  "started_at_utc": "2026-12-21T07:52:35.327827+00:00",
+  "started_at_utc": "2026-12-21T09:40:16.081402+00:00",
   "status": "success",
   "total_rating_count": 3,
   "unrated_movies": 1

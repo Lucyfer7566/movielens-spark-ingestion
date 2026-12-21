@@ -1,0 +1,22 @@
+{
+  "image_id": "sha256:922cffef41639fb1c88afa8de1222d908540d1da09b42b4f77c15ffb96176da0",
+  "code_revision": "c72079983e4ceaf98636f907869f582a30aa8248",
+  "package_sha256": "48d3e2e23ca87351d1ace426daf4bdbc27287cc5f3f3a799d31bec3d594f8db8",
+  "runtime": {
+    "java": "17.0.21.1",
+    "provenance": {
+      "code_revision": "c72079983e4ceaf98636f907869f582a30aa8248",
+      "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
+      "image_id": "sha256:922cffef41639fb1c88afa8de1222d908540d1da09b42b4f77c15ffb96176da0",
+      "observed_package_sha256": "48d3e2e23ca87351d1ace426daf4bdbc27287cc5f3f3a799d31bec3d594f8db8",
+      "package_sha256": "48d3e2e23ca87351d1ace426daf4bdbc27287cc5f3f3a799d31bec3d594f8db8"
+    },
+    "python": "3.12.16",
+    "spark": "3.5.10"
+  },
+  "databases": {
+    "mongodb": "8.0.40",
+    "mysql": "8.4.13"
+  },
+  "origin": "recorded in this run and verification; not copied from an earlier image"
+}

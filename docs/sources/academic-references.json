@@ -1,0 +1,186 @@
+[
+  {
+    "key": "HARPER",
+    "id": 1,
+    "title": "The MovieLens Datasets: History and Context",
+    "authors": [
+      "F. Maxwell Harper",
+      "Joseph A. Konstan"
+    ],
+    "year": 2015,
+    "url": "https://files.grouplens.org/papers/harper-tiis2015.pdf",
+    "doi": "10.1145/2827872",
+    "accessed": "2026-12-21",
+    "what_used_for": "Đã đọc toàn văn bản tác giả 20 trang: nguồn gốc dữ liệu, biến đổi nền tảng, giới hạn timestamp, latest/latest-small không lưu trữ. DOI và thông tin bản công bố TiiS 5(4), Article 19, 19:1–19:19 đối chiếu README chính thức [12]; không dùng DOI giữ chỗ trong PDF. Trang ACM trả HTTP 403, không tuyên bố đã đọc bản nhà xuất bản.",
+    "venue": "ACM Transactions on Interactive Intelligent Systems, vol. 5, no. 4, Article 19, pp. 19:1–19:19"
+  },
+  {
+    "key": "SPARKSQL",
+    "id": 2,
+    "title": "Spark SQL: Relational Data Processing in Spark",
+    "authors": [
+      "Michael Armbrust",
+      "Reynold S. Xin",
+      "Cheng Lian",
+      "Yin Huai",
+      "Davies Liu",
+      "Joseph K. Bradley",
+      "Xiangrui Meng",
+      "Tomer Kaftan",
+      "Michael J. Franklin",
+      "Ali Ghodsi",
+      "Matei Zaharia"
+    ],
+    "year": 2015,
+    "url": "https://people.csail.mit.edu/matei/papers/2015/sigmod_spark_sql.pdf",
+    "doi": "10.1145/2723372.2742797",
+    "accessed": "2026-12-21",
+    "what_used_for": "Đã đọc toàn văn 12 trang: DataFrame có schema, xử lý quan hệ và thủ tục, Catalyst, nguồn ngoài và query federation; SIGMOD 2015, tr. 1383–1394, đối chiếu metadata [14]. Không chuyển benchmark của bài báo thành kết quả dự án.",
+    "venue": "Proceedings of ACM SIGMOD 2015, pp. 1383–1394"
+  },
+  {
+    "key": "GROUPLENS",
+    "id": 3,
+    "title": "MovieLens Latest Datasets",
+    "authors": [
+      "GroupLens Research"
+    ],
+    "year": null,
+    "url": "https://grouplens.org/datasets/movielens/latest/",
+    "accessed": "2026-12-21",
+    "what_used_for": "Cảnh báo dữ liệu thay đổi, liên kết tải giữ ổn định nhưng không lưu phiên bản cũ; không dùng làm benchmark nghiên cứu có thể đối sánh. Không coi số liệu làm tròn trên trang là số đo batch."
+  },
+  {
+    "key": "JDBC",
+    "id": 4,
+    "title": "JDBC To Other Databases — Apache Spark 3.5.10",
+    "authors": [
+      "Apache Software Foundation"
+    ],
+    "year": null,
+    "url": "https://spark.apache.org/docs/3.5.10/sql-data-sources-jdbc.html",
+    "accessed": "2026-12-21",
+    "what_used_for": "Nguồn quan hệ vào DataFrame; khả năng phân vùng, giới hạn kết nối, predicate pushdown; lowerBound/upperBound là cận tính bước phân vùng, không phải bộ lọc hàng. Tài liệu khả năng không chứng minh dự án đã bật tính năng."
+  },
+  {
+    "key": "MONGO",
+    "id": 5,
+    "title": "Read from MongoDB in Batch Mode — Spark Connector v10.x",
+    "authors": [
+      "MongoDB, Inc."
+    ],
+    "year": null,
+    "url": "https://www.mongodb.com/docs/spark-connector/v10.x/batch-mode/batch-read/",
+    "accessed": "2026-12-21",
+    "what_used_for": "Đọc collection theo batch bằng format mongodb; DataFrame/Row; suy luận schema bằng lấy mẫu khi không cung cấp schema. Không xác nhận phiên bản connector thực tế hay kế hoạch thực thi của repo."
+  },
+  {
+    "key": "NULLS",
+    "id": 6,
+    "title": "NULL Semantics — Apache Spark 3.5.10",
+    "authors": [
+      "Apache Software Foundation"
+    ],
+    "year": null,
+    "url": "https://spark.apache.org/docs/3.5.10/sql-ref-null-semantics.html",
+    "accessed": "2026-12-21",
+    "what_used_for": "COUNT(*) khác COUNT(cột); AVG bỏ NULL và trả NULL khi đầu vào rỗng/toàn NULL; điều kiện WHERE/JOIN chỉ nhận TRUE; NULL trong GROUP BY cùng một nhóm."
+  },
+  {
+    "key": "JOIN",
+    "id": 7,
+    "title": "JOIN — Apache Spark 3.5.10",
+    "authors": [
+      "Apache Software Foundation"
+    ],
+    "year": null,
+    "url": "https://spark.apache.org/docs/3.5.10/sql-ref-syntax-qry-select-join.html",
+    "accessed": "2026-12-21",
+    "what_used_for": "Ngữ nghĩa LEFT OUTER JOIN: giữ hàng bên trái, bổ sung NULL khi không khớp; cơ sở giải thích việc giữ phim không có rating/tag, với điều kiện mức hạt và tính duy nhất khóa được kiểm tra."
+  },
+  {
+    "key": "PARQUET",
+    "id": 8,
+    "title": "Apache Parquet — Overview",
+    "authors": [
+      "Apache Software Foundation"
+    ],
+    "year": null,
+    "url": "https://parquet.apache.org/docs/overview/",
+    "accessed": "2026-12-21",
+    "what_used_for": "Định dạng tệp dạng cột, mã hóa và nén cho lưu trữ/phân tích. Không khẳng định tỷ lệ nén, tốc độ, ACID hoặc snapshot isolation của dự án."
+  },
+  {
+    "key": "CSV",
+    "id": 9,
+    "title": "csv — CSV file reading and writing",
+    "authors": [
+      "Python Software Foundation"
+    ],
+    "year": null,
+    "url": "https://docs.python.org/3/library/csv.html",
+    "accessed": "2026-12-21",
+    "what_used_for": "csv.reader mặc định trả chuỗi, DictReader gắn tên cột và xử lý trường thừa/thiếu; cần kiểm định trước ép kiểu. URL tài liệu động, không chứng minh phiên bản Python chạy dự án."
+  },
+  {
+    "key": "COMPOSE",
+    "id": 10,
+    "title": "Networking in Compose",
+    "authors": [
+      "Docker, Inc."
+    ],
+    "year": null,
+    "url": "https://docs.docker.com/compose/how-tos/networking/",
+    "accessed": "2026-12-21",
+    "what_used_for": "Tên dịch vụ và cổng container trong mạng Compose khác cổng công bố cho host; cấu hình endpoint thuộc bối cảnh tái lập, không phải kết quả học thuật hay bằng chứng dịch vụ đang chạy."
+  },
+  {
+    "key": "SPARKCSV",
+    "id": 11,
+    "title": "CSV Files — Apache Spark 3.5.10",
+    "authors": [
+      "Apache Software Foundation"
+    ],
+    "year": null,
+    "url": "https://spark.apache.org/docs/3.5.10/sql-data-sources-csv.html",
+    "accessed": "2026-12-21",
+    "what_used_for": "Suy luận schema cần thêm lượt đọc; enforceSchema có thể bỏ qua header; chế độ parse không thay thế kiểm tra số trường vì hàng thừa/thiếu token không được coi là corrupt record."
+  },
+  {
+    "key": "README",
+    "id": 12,
+    "title": "MovieLens Latest Small Dataset — README",
+    "authors": [
+      "GroupLens Research"
+    ],
+    "year": 2018,
+    "url": "https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html",
+    "accessed": "2026-12-21",
+    "what_used_for": "Bốn tệp CSV, UTF-8, quoting, schema trường, rating nửa sao, timestamp UTC; số liệu do nhà phát hành công bố cho bản sinh 2018-09-26; xác minh DOI Harper/Konstan và thông tin bản công bố. Chưa tải ZIP hoặc xác minh batch đang dùng có cùng bytes."
+  },
+  {
+    "key": "GROUPLENS_MAIN",
+    "id": 13,
+    "title": "MovieLens — GroupLens dataset catalogue",
+    "authors": [
+      "GroupLens Research"
+    ],
+    "year": null,
+    "url": "https://grouplens.org/datasets/movielens/",
+    "accessed": "2026-12-21",
+    "what_used_for": "Phân biệt danh mục benchmark nghiên cứu ổn định với latest dành cho giáo dục/phát triển; không đề xuất thay dataset hiện tại và không dùng thống kê của bản khác cho batch dự án."
+  },
+  {
+    "key": "SPARKSQL_METADATA",
+    "id": 14,
+    "title": "Crossref bibliographic record: Spark SQL",
+    "authors": [
+      "Crossref",
+      "Association for Computing Machinery"
+    ],
+    "year": null,
+    "url": "https://api.crossref.org/works/10.1145/2723372.2742797",
+    "accessed": "2026-12-21",
+    "what_used_for": "Đối chiếu metadata DOI do ACM đăng ký: tác giả, năm 2015, trang 1383–1394. Đây là hồ sơ thư mục, không phải bài nghiên cứu thứ ba hay bằng chứng hiệu năng."
+  }
+]

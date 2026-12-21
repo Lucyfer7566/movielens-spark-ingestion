@@ -1,0 +1,18 @@
+{
+  "completed_at_utc": "2026-12-21T09:42:03.606708+00:00",
+  "dataset": "movielens",
+  "distinct_users": 610,
+  "expected_movies_rows": 9742,
+  "expected_ratings_rows": 100836,
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "run_id": "academic-03",
+  "snapshots": {
+    "movies": "raw/movies",
+    "ratings": "raw/ratings"
+  },
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "started_at_utc": "2026-12-21T09:41:33.299917+00:00",
+  "status": "success",
+  "unrated_movies": 18
+}
