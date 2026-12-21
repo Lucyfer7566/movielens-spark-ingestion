@@ -34,3 +34,5 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+# Retrieved documentation text is local research scratch
+docs/sources/reference-*.txt

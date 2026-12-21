@@ -1,0 +1,4 @@
+Sources:
+[1] https://grouplens.org/datasets/movielens/latest
+[2] https://spark.apache.org/docs/3.5.10/sql-data-sources-jdbc.html
+[3] https://www.mongodb.com/docs/spark-connector/v10.x/batch-mode/batch-read
