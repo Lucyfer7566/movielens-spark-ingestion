@@ -99,11 +99,13 @@ def verify_run(config, movies_path, ratings_path):
         raise
 
 def _validate_raw_rows(rows, kind):
+    # PyMongo decodes BSON long as Int64 (an int subclass), which the contract permits.
+    def integer(value):return isinstance(value,int) and not isinstance(value,bool)
     for row in rows:
         if kind == "movies":
-            valid = len(row) == 2 and type(row[0]) is int and isinstance(row[1], str)
+            valid = len(row) == 2 and integer(row[0]) and isinstance(row[1], str)
         else:
-            valid = (len(row) == 3 and type(row[0]) is int and type(row[1]) is int
+            valid = (len(row) == 3 and integer(row[0]) and integer(row[1])
                      and type(row[2]) in (int, float) and math.isfinite(row[2]))
         if not valid: raise VerificationError("invalid raw row types")
 
