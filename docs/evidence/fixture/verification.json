@@ -1,0 +1,46 @@
+{
+  "checked_movies": 3,
+  "rating_key_samples": [
+    [
+      10,
+      1,
+      4.0
+    ],
+    [
+      10,
+      2,
+      2.5
+    ],
+    [
+      11,
+      1,
+      5.0
+    ]
+  ],
+  "raw_comparison": "all CSV–DB–Parquet values",
+  "run_id": "bda501-test-1797835919859633527-good",
+  "sample_movies": [
+    {
+      "avg_rating": 4.5,
+      "movie_id": 1,
+      "rating_count": 2,
+      "title": "Amélie, le Fabuleux Destin"
+    },
+    {
+      "avg_rating": 2.5,
+      "movie_id": 2,
+      "rating_count": 1,
+      "title": "Café Society"
+    },
+    {
+      "avg_rating": null,
+      "movie_id": 3,
+      "rating_count": 0,
+      "title": "Untitled Sample"
+    }
+  ],
+  "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
+  "status": "passed",
+  "total_ratings": 3,
+  "unrated_movies": 1
+}

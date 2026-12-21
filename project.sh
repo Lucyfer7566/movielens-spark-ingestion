@@ -80,7 +80,7 @@ PY
       esac
     done
     [[ -n "$dataset" && -n "$run_id" ]] || { usage >&2; exit 2; }
-    compose run --rm spark-job python -m movielens_ingest.pipeline \
+    compose run --rm --no-deps spark-job python -m movielens_ingest.pipeline \
       --dataset "$dataset" --run-id "$run_id"
     ;;
   verify)
@@ -98,7 +98,12 @@ PY
       unit) test_path=tests/unit ;;
       integration) test_path=tests/integration ;;
       e2e) test_path=tests/e2e ;;
-      all) test_path=tests ;;
+      all)
+        "$0" --project "$COMPOSE_PROJECT" test --suite unit
+        "$0" --project "$COMPOSE_PROJECT" test --suite integration
+        "$0" --project "$COMPOSE_PROJECT" test --suite e2e
+        exit 0 ;;
+
       *) echo "Invalid test suite: $suite" >&2; exit 2 ;;
     esac
     deps=()
