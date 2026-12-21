@@ -1,0 +1,123 @@
+{
+  "checked_movies": 9742,
+  "rating_key_samples": [
+    [
+      1,
+      1,
+      4.0
+    ],
+    [
+      1,
+      3,
+      4.0
+    ],
+    [
+      1,
+      6,
+      4.0
+    ],
+    [
+      1,
+      47,
+      5.0
+    ],
+    [
+      1,
+      50,
+      5.0
+    ],
+    [
+      1,
+      70,
+      3.0
+    ],
+    [
+      1,
+      101,
+      5.0
+    ],
+    [
+      1,
+      110,
+      4.0
+    ],
+    [
+      1,
+      151,
+      5.0
+    ],
+    [
+      1,
+      157,
+      5.0
+    ]
+  ],
+  "raw_comparison": "all CSV–DB–Parquet values",
+  "run_id": "movielens-05",
+  "sample_movies": [
+    {
+      "avg_rating": 3.9209302325581397,
+      "movie_id": 1,
+      "rating_count": 215,
+      "title": "Toy Story (1995)"
+    },
+    {
+      "avg_rating": 3.4318181818181817,
+      "movie_id": 2,
+      "rating_count": 110,
+      "title": "Jumanji (1995)"
+    },
+    {
+      "avg_rating": 3.2596153846153846,
+      "movie_id": 3,
+      "rating_count": 52,
+      "title": "Grumpier Old Men (1995)"
+    },
+    {
+      "avg_rating": 2.357142857142857,
+      "movie_id": 4,
+      "rating_count": 7,
+      "title": "Waiting to Exhale (1995)"
+    },
+    {
+      "avg_rating": 3.0714285714285716,
+      "movie_id": 5,
+      "rating_count": 49,
+      "title": "Father of the Bride Part II (1995)"
+    },
+    {
+      "avg_rating": 3.946078431372549,
+      "movie_id": 6,
+      "rating_count": 102,
+      "title": "Heat (1995)"
+    },
+    {
+      "avg_rating": 3.185185185185185,
+      "movie_id": 7,
+      "rating_count": 54,
+      "title": "Sabrina (1995)"
+    },
+    {
+      "avg_rating": 2.875,
+      "movie_id": 8,
+      "rating_count": 8,
+      "title": "Tom and Huck (1995)"
+    },
+    {
+      "avg_rating": 3.125,
+      "movie_id": 9,
+      "rating_count": 16,
+      "title": "Sudden Death (1995)"
+    },
+    {
+      "avg_rating": null,
+      "movie_id": 1076,
+      "rating_count": 0,
+      "title": "Innocents, The (1961)"
+    }
+  ],
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "status": "passed",
+  "total_ratings": 100836,
+  "unrated_movies": 18
+}

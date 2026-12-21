@@ -1,0 +1,16 @@
+{
+  "accepted_run_id": "movielens-05",
+  "repeat_run_id": "movielens-06",
+  "compared_report_rows": 9742,
+  "comparison": "title/count exact, avg abs_tol=1e-9; NULL preserved",
+  "status": "passed",
+  "code_commit": "ac8a67cb2c0fe66ef13add426ec43d81b105327c",
+  "runtime_image_id": "sha256:49e38c9d454b6393b6824d3b2b4ac2f191e6df5cfdcbfca8aaf4b04c36ac6730",
+  "tests": {
+    "unit_passed": 56,
+    "integration_passed": 5,
+    "integration_skipped": 1,
+    "e2e_passed": 4
+  },
+  "note": "one opt-in partial-seed test separately passed in bda501-partial; counts above are from observed post-CSV-fix suite"
+}
