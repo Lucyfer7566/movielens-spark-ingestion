@@ -1,5 +1,5 @@
-$ ./project.sh --project bda501-test-1797835919859633527 build
-time="2026-12-21T13:51:59+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+$ ./project.sh --project bda501-test-1797839387576567316 build
+time="2026-12-21T14:49:47+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
 #0 building with "default" instance using docker driver
 
 #1 [spark-job internal] load build definition from Dockerfile
@@ -18,54 +18,54 @@ time="2026-12-21T13:51:59+07:00" level=warning msg="Docker Compose is configured
 #4 DONE 0.0s
 
 #5 [spark-job internal] load build context
-#5 transferring context: 18.84kB done
+#5 transferring context: 43.95kB done
 #5 DONE 0.0s
 
 #6 [spark-job  6/14] COPY docker/pom.xml /tmp/pom.xml
 #6 CACHED
 
-#7 [spark-job  4/14] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
+#7 [spark-job  3/14] WORKDIR /opt/app
 #7 CACHED
 
-#8 [spark-job  7/14] RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/jars -DincludeScope=runtime &&     test -s /opt/jars/mysql-connector-j-9.7.0.jar &&     find /opt/jars -maxdepth 1 -type f -name 'mongo-spark-connector_2.12-10.7.0.jar' | grep -q .
+#8 [spark-job  4/14] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
 #8 CACHED
 
-#9 [spark-job  3/14] WORKDIR /opt/app
+#9 [spark-job  5/14] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
 #9 CACHED
 
-#10 [spark-job  5/14] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
+#10 [spark-job  2/14] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
 #10 CACHED
 
-#11 [spark-job  2/14] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
+#11 [spark-job  7/14] RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/jars -DincludeScope=runtime &&     test -s /opt/jars/mysql-connector-j-9.7.0.jar &&     find /opt/jars -maxdepth 1 -type f -name 'mongo-spark-connector_2.12-10.7.0.jar' | grep -q .
 #11 CACHED
 
 #12 [spark-job  8/14] COPY pyproject.toml README.md ./
-#12 CACHED
+#12 DONE 0.0s
 
 #13 [spark-job  9/14] COPY src/ ./src/
 #13 DONE 0.0s
 
 #14 [spark-job 10/14] RUN pip install --no-cache-dir .
-#14 2.149 Processing /opt/app
-#14 2.153   Installing build dependencies: started
-#14 6.081   Installing build dependencies: finished with status 'done'
-#14 6.083   Getting requirements to build wheel: started
-#14 7.053   Getting requirements to build wheel: finished with status 'done'
-#14 7.054   Preparing metadata (pyproject.toml): started
-#14 7.887   Preparing metadata (pyproject.toml): finished with status 'done'
-#14 7.889 Building wheels for collected packages: bda501-movielens-ingestion
-#14 7.890   Building wheel for bda501-movielens-ingestion (pyproject.toml): started
-#14 8.771   Building wheel for bda501-movielens-ingestion (pyproject.toml): finished with status 'done'
-#14 8.772   Created wheel for bda501-movielens-ingestion: filename=bda501_movielens_ingestion-0.1.0-py3-none-any.whl size=21823 sha256=c446ef5f2fb2a68338e5cffdd708e954858ca2ecc3aff6f927d1f8ed1b0454cf
-#14 8.772   Stored in directory: /tmp/pip-ephem-wheel-cache-h4qporxe/wheels/a2/2e/ea/b3da9f85a16cb66339050d4d8b1da1181eeae7eed2abdfc5f2
-#14 8.777 Successfully built bda501-movielens-ingestion
-#14 8.797 Installing collected packages: bda501-movielens-ingestion
-#14 8.831 Successfully installed bda501-movielens-ingestion-0.1.0
-#14 8.832 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-#14 9.152
-#14 9.152 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
-#14 9.152 [notice] To update, run: pip install --upgrade pip
-#14 DONE 9.3s
+#14 1.910 Processing /opt/app
+#14 1.913   Installing build dependencies: started
+#14 5.827   Installing build dependencies: finished with status 'done'
+#14 5.828   Getting requirements to build wheel: started
+#14 6.703   Getting requirements to build wheel: finished with status 'done'
+#14 6.704   Preparing metadata (pyproject.toml): started
+#14 7.526   Preparing metadata (pyproject.toml): finished with status 'done'
+#14 7.530 Building wheels for collected packages: bda501-movielens-ingestion
+#14 7.531   Building wheel for bda501-movielens-ingestion (pyproject.toml): started
+#14 8.359   Building wheel for bda501-movielens-ingestion (pyproject.toml): finished with status 'done'
+#14 8.360   Created wheel for bda501-movielens-ingestion: filename=bda501_movielens_ingestion-0.1.0-py3-none-any.whl size=22645 sha256=ceb89122f54484cf2a723c6474c86e63ae76e20a841fffd273976e79296a9a83
+#14 8.360   Stored in directory: /tmp/pip-ephem-wheel-cache-soz6v83h/wheels/a2/2e/ea/b3da9f85a16cb66339050d4d8b1da1181eeae7eed2abdfc5f2
+#14 8.365 Successfully built bda501-movielens-ingestion
+#14 8.385 Installing collected packages: bda501-movielens-ingestion
+#14 8.418 Successfully installed bda501-movielens-ingestion-0.1.0
+#14 8.418 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#14 8.724
+#14 8.724 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#14 8.724 [notice] To update, run: pip install --upgrade pip
+#14 DONE 8.9s
 
 #15 [spark-job 11/14] COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
 #15 DONE 0.1s
@@ -77,47 +77,47 @@ time="2026-12-21T13:51:59+07:00" level=warning msg="Docker Compose is configured
 #17 DONE 0.2s
 
 #18 [spark-job 14/14] WORKDIR /workspace
-#18 DONE 0.0s
+#18 DONE 0.1s
 
 #19 [spark-job] exporting to image
 #19 exporting layers
 #19 exporting layers 0.3s done
-#19 exporting manifest sha256:6cf8d7ef90f3c8dd1337c96262b8af0134510b388469fb04f3c775c9a6748cad 0.0s done
-#19 exporting config sha256:63bb917b38acc289f000143427c3f71cab2c5847fc6de3a269c5e2c87e9a51d7 done
-#19 exporting attestation manifest sha256:58b32dbe1bb5dc073f9b8a7fc4922e2458fdf427e95eadaeeba4d9974067aa46 0.0s done
-#19 exporting manifest list sha256:544165eea5a4098b1655ae54b33f1ae9171e8e0d1154eea4b1ecff8817ade06e 0.0s done
+#19 exporting manifest sha256:5fdaf1352279e005f7f699896a63d98b31886c3734fd99bb0a3a4fa576239cd9 0.0s done
+#19 exporting config sha256:d77016028b09a035cc0272e9228fde75c8cf5ee86a5ad04967aa1bb051d4f2fb done
+#19 exporting attestation manifest sha256:d82e1b048371fa9c97fd3e95266c24be2512d86c2545718b13cb01f6312deacb 0.0s done
+#19 exporting manifest list sha256:96b0e439fff48f63f67bfcd597f00611ca44d2407f7aec51ff330289b6cca693 done
 #19 naming to docker.io/bda501/movielens-spark:local done
 #19 unpacking to docker.io/bda501/movielens-spark:local
-#19 unpacking to docker.io/bda501/movielens-spark:local 0.2s done
-#19 DONE 0.6s
+#19 unpacking to docker.io/bda501/movielens-spark:local 3.3s done
+#19 DONE 3.7s
 
 #20 [spark-job] resolving provenance for metadata file
 #20 DONE 0.0s
  spark-job  Built
 
-$ ./project.sh --project bda501-test-1797835919859633527 up
- Network bda501-test-1797835919859633527_project-net  Creating
- Network bda501-test-1797835919859633527_project-net  Created
- Volume bda501-test-1797835919859633527_mongo-data  Creating
- Volume bda501-test-1797835919859633527_mongo-data  Created
- Volume bda501-test-1797835919859633527_mysql-data  Creating
- Volume bda501-test-1797835919859633527_mysql-data  Created
- Container bda501-test-1797835919859633527-mongo-1  Creating
- Container bda501-test-1797835919859633527-mysql-1  Creating
- Container bda501-test-1797835919859633527-mysql-1  Created
- Container bda501-test-1797835919859633527-mongo-1  Created
- Container bda501-test-1797835919859633527-mysql-1  Starting
- Container bda501-test-1797835919859633527-mongo-1  Starting
- Container bda501-test-1797835919859633527-mysql-1  Started
- Container bda501-test-1797835919859633527-mongo-1  Started
- Container bda501-test-1797835919859633527-mongo-1  Waiting
- Container bda501-test-1797835919859633527-mysql-1  Waiting
- Container bda501-test-1797835919859633527-mongo-1  Healthy
- Container bda501-test-1797835919859633527-mysql-1  Healthy
+$ ./project.sh --project bda501-test-1797839387576567316 up
+ Network bda501-test-1797839387576567316_project-net  Creating
+ Network bda501-test-1797839387576567316_project-net  Created
+ Volume bda501-test-1797839387576567316_mongo-data  Creating
+ Volume bda501-test-1797839387576567316_mongo-data  Created
+ Volume bda501-test-1797839387576567316_mysql-data  Creating
+ Volume bda501-test-1797839387576567316_mysql-data  Created
+ Container bda501-test-1797839387576567316-mysql-1  Creating
+ Container bda501-test-1797839387576567316-mongo-1  Creating
+ Container bda501-test-1797839387576567316-mysql-1  Created
+ Container bda501-test-1797839387576567316-mongo-1  Created
+ Container bda501-test-1797839387576567316-mysql-1  Starting
+ Container bda501-test-1797839387576567316-mongo-1  Starting
+ Container bda501-test-1797839387576567316-mongo-1  Started
+ Container bda501-test-1797839387576567316-mysql-1  Started
+ Container bda501-test-1797839387576567316-mongo-1  Waiting
+ Container bda501-test-1797839387576567316-mysql-1  Waiting
+ Container bda501-test-1797839387576567316-mongo-1  Healthy
+ Container bda501-test-1797839387576567316-mysql-1  Healthy
 
-$ ./project.sh --project bda501-test-1797835919859633527 seed --dataset fixture
- Container bda501-test-1797835919859633527-mongo-1  Running
- Container bda501-test-1797835919859633527-mysql-1  Running
+$ ./project.sh --project bda501-test-1797839387576567316 seed --dataset fixture
+ Container bda501-test-1797839387576567316-mysql-1  Running
+ Container bda501-test-1797839387576567316-mongo-1  Running
 {
   "dataset": "fixture",
   "movies_rows": 3,
@@ -126,34 +126,30 @@ $ ./project.sh --project bda501-test-1797835919859633527 seed --dataset fixture
   "status": "ready"
 }
 
-$ ./project.sh --project bda501-test-1797835919859633527 test --suite all
-.......................................................                  [100%]
-55 passed in 50.72s
- Container bda501-test-1797835919859633527-mongo-1  Running
- Container bda501-test-1797835919859633527-mysql-1  Running
+$ ./project.sh --project bda501-test-1797839387576567316 test --suite all
+...............................................................          [100%]
+63 passed in 72.44s (0:01:12)
+ Container bda501-test-1797839387576567316-mongo-1  Running
+ Container bda501-test-1797839387576567316-mysql-1  Running
 ..s...                                                                   [100%]
-5 passed, 1 skipped in 35.50s
- Container bda501-test-1797835919859633527-mongo-1  Running
- Container bda501-test-1797835919859633527-mysql-1  Running
+5 passed, 1 skipped in 29.90s
+ Container bda501-test-1797839387576567316-mongo-1  Running
+ Container bda501-test-1797839387576567316-mysql-1  Running
 ....                                                                     [100%]
-4 passed in 32.97s
+4 passed in 30.02s
 
-$ ./project.sh --project bda501-test-1797835919859633527 run --dataset fixture --run-id bda501-test-1797835919859633527-good
+$ ./project.sh --project bda501-test-1797839387576567316 run --dataset fixture --run-id bda501-test-1797839387576567316-good
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/21 06:54:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/21 07:52:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 
 [Stage 0:>                                                          (0 + 1) / 1]
 
 
 
-[Stage 4:>                                                          (0 + 1) / 1]
-
-
-
-[Stage 59:>                                                         (0 + 1) / 1]
+[Stage 62:>                                                         (0 + 1) / 1]
 
 
 {
@@ -161,22 +157,22 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
   "distinct_users": 2,
   "movies_rows": 3,
   "ratings_rows": 3,
-  "run_id": "bda501-test-1797835919859633527-good",
+  "run_id": "bda501-test-1797839387576567316-good",
   "snapshots": {
-    "movies": "/workspace/outputs/bda501-test-1797835919859633527-good/raw/movies",
-    "ratings": "/workspace/outputs/bda501-test-1797835919859633527-good/raw/ratings"
+    "movies": "/workspace/outputs/bda501-test-1797839387576567316-good/raw/movies",
+    "ratings": "/workspace/outputs/bda501-test-1797839387576567316-good/raw/ratings"
   },
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
   "status": "success",
   "unrated_movies": 1
 }
 
-$ ./project.sh --project bda501-test-1797835919859633527 verify --run-id bda501-test-1797835919859633527-good
+$ ./project.sh --project bda501-test-1797839387576567316 verify --run-id bda501-test-1797839387576567316-good
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/21 06:55:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/21 07:53:08 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 
 [Stage 0:>                                                          (0 + 1) / 1]
 
@@ -206,7 +202,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
       "avg_rating": null
     }
   ],
-  "run_id": "bda501-test-1797835919859633527-good",
+  "run_id": "bda501-test-1797839387576567316-good",
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
   "raw_comparison": "all CSV–DB–Parquet values",
   "rating_key_samples": [
@@ -228,48 +224,48 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
   ]
 }
 
-$ docker compose --project-name bda501-test-1797835919859633527 stop mysql
- Container bda501-test-1797835919859633527-mysql-1  Stopping
- Container bda501-test-1797835919859633527-mysql-1  Stopped
+$ docker compose --project-name bda501-test-1797839387576567316 stop mysql
+ Container bda501-test-1797839387576567316-mysql-1  Stopping
+ Container bda501-test-1797839387576567316-mysql-1  Stopped
 
-$ ./project.sh --project bda501-test-1797835919859633527 run --dataset fixture --run-id bda501-test-1797835919859633527-down-mysql
+$ ./project.sh --project bda501-test-1797839387576567316 run --dataset fixture --run-id bda501-test-1797839387576567316-down-mysql
 run failed: source metadata read failed (DatabaseError)
 
 
-$ ./project.sh --project bda501-test-1797835919859633527 up
- Container bda501-test-1797835919859633527-mongo-1  Running
- Container bda501-test-1797835919859633527-mysql-1  Starting
- Container bda501-test-1797835919859633527-mysql-1  Started
- Container bda501-test-1797835919859633527-mysql-1  Waiting
- Container bda501-test-1797835919859633527-mongo-1  Waiting
- Container bda501-test-1797835919859633527-mongo-1  Healthy
- Container bda501-test-1797835919859633527-mysql-1  Healthy
+$ ./project.sh --project bda501-test-1797839387576567316 up
+ Container bda501-test-1797839387576567316-mongo-1  Running
+ Container bda501-test-1797839387576567316-mysql-1  Starting
+ Container bda501-test-1797839387576567316-mysql-1  Started
+ Container bda501-test-1797839387576567316-mysql-1  Waiting
+ Container bda501-test-1797839387576567316-mongo-1  Waiting
+ Container bda501-test-1797839387576567316-mongo-1  Healthy
+ Container bda501-test-1797839387576567316-mysql-1  Healthy
 
-$ docker compose --project-name bda501-test-1797835919859633527 stop mongo
- Container bda501-test-1797835919859633527-mongo-1  Stopping
- Container bda501-test-1797835919859633527-mongo-1  Stopped
+$ docker compose --project-name bda501-test-1797839387576567316 stop mongo
+ Container bda501-test-1797839387576567316-mongo-1  Stopping
+ Container bda501-test-1797839387576567316-mongo-1  Stopped
 
-$ ./project.sh --project bda501-test-1797835919859633527 run --dataset fixture --run-id bda501-test-1797835919859633527-down-mongo
+$ ./project.sh --project bda501-test-1797839387576567316 run --dataset fixture --run-id bda501-test-1797839387576567316-down-mongo
 run failed: source metadata read failed (ServerSelectionTimeoutError)
 
 
-$ ./project.sh --project bda501-test-1797835919859633527 up
- Container bda501-test-1797835919859633527-mysql-1  Running
- Container bda501-test-1797835919859633527-mongo-1  Starting
- Container bda501-test-1797835919859633527-mongo-1  Started
- Container bda501-test-1797835919859633527-mongo-1  Waiting
- Container bda501-test-1797835919859633527-mysql-1  Waiting
- Container bda501-test-1797835919859633527-mysql-1  Healthy
- Container bda501-test-1797835919859633527-mongo-1  Healthy
+$ ./project.sh --project bda501-test-1797839387576567316 up
+ Container bda501-test-1797839387576567316-mysql-1  Running
+ Container bda501-test-1797839387576567316-mongo-1  Starting
+ Container bda501-test-1797839387576567316-mongo-1  Started
+ Container bda501-test-1797839387576567316-mysql-1  Waiting
+ Container bda501-test-1797839387576567316-mongo-1  Waiting
+ Container bda501-test-1797839387576567316-mysql-1  Healthy
+ Container bda501-test-1797839387576567316-mongo-1  Healthy
 
-$ ./project.sh --project bda501-test-1797835919859633527 down
- Container bda501-test-1797835919859633527-mysql-1  Stopping
- Container bda501-test-1797835919859633527-mongo-1  Stopping
- Container bda501-test-1797835919859633527-mongo-1  Stopped
- Container bda501-test-1797835919859633527-mongo-1  Removing
- Container bda501-test-1797835919859633527-mongo-1  Removed
- Container bda501-test-1797835919859633527-mysql-1  Stopped
- Container bda501-test-1797835919859633527-mysql-1  Removing
- Container bda501-test-1797835919859633527-mysql-1  Removed
- Network bda501-test-1797835919859633527_project-net  Removing
- Network bda501-test-1797835919859633527_project-net  Removed
+$ ./project.sh --project bda501-test-1797839387576567316 down
+ Container bda501-test-1797839387576567316-mysql-1  Stopping
+ Container bda501-test-1797839387576567316-mongo-1  Stopping
+ Container bda501-test-1797839387576567316-mongo-1  Stopped
+ Container bda501-test-1797839387576567316-mongo-1  Removing
+ Container bda501-test-1797839387576567316-mongo-1  Removed
+ Container bda501-test-1797839387576567316-mysql-1  Stopped
+ Container bda501-test-1797839387576567316-mysql-1  Removing
+ Container bda501-test-1797839387576567316-mysql-1  Removed
+ Network bda501-test-1797839387576567316_project-net  Removing
+ Network bda501-test-1797839387576567316_project-net  Removed

@@ -8,11 +8,11 @@ ROOT=Path(__file__).resolve().parents[2]
 doc=Document(ROOT/'docs/report/BaoCao.docx')
 body='\n'.join(p.text for p in doc.paragraphs)+'\n'+'\n'.join(c.text for t in doc.tables for r in t.rows for c in r.cells)
 pdf=PdfReader(ROOT/'docs/report/BaoCao.pdf');text='\n'.join(p.extract_text() for p in pdf.pages)
-for value in ['movielens-05','9,742','100,836','610','18','1. Lý do','2. Dữ liệu','3. Kiến trúc','4. Quy trình','5. Thiết kế','6. Kết quả','7. Kết luận','[CẦN ĐIỀN]']:
+for value in ['movielens-final-01','9,742','100,836','610','18','1. Lý do','2. Dữ liệu','3. Kiến trúc','4. Quy trình','5. Thiết kế','6. Kết quả','7. Kết luận','[CẦN ĐIỀN]']:
     assert value in body,('docx',value)
     assert value in text,('pdf',value)
 assert len(doc.inline_shapes)==1
-summary={'report_docx_readback':'passed','report_pdf_readback':'passed','report_pages':len(pdf.pages),'accepted_run_id':'movielens-05','visual_review':'all pages rasterized; see local .superpowers/render/; reviewed separately'}
+summary={'report_docx_readback':'passed','report_pdf_readback':'passed','report_pages':len(pdf.pages),'accepted_run_id':'movielens-final-01','visual_review':'all pages rasterized; see local .superpowers/render/; reviewed separately'}
 slide_path=ROOT/'docs/slides/ThuyetTrinh.pptx'
 if slide_path.exists():
     prs=Presentation(slide_path);assert len(prs.slides)==10

@@ -4,7 +4,7 @@ MovieLens `ml-latest-small`: danh mục phim ở **MySQL**, lượt chấm ở *
 
 ## Kết quả đã kiểm chứng
 
-Run chuẩn **`movielens-05`**, chạy lặp `movielens-06`: **9.742 phim / 100.836 ratings / 610 users / 18 phim chưa chấm**. Đã so toàn bộ giá trị CSV–DB–Parquet và toàn bộ report bằng Python độc lập; hai run bằng nhau theo khóa với sai số avg `1e-9`. Xem `docs/evidence/accepted-run.json` và `docs/evidence/movielens-05/`.
+Run chuẩn **`movielens-final-01`**, chạy lặp `movielens-final-02`: **9.742 phim / 100.836 ratings / 610 users / 18 phim chưa chấm**. Đã so toàn bộ giá trị CSV–DB–Parquet và toàn bộ report bằng Python độc lập; hai run bằng nhau theo khóa với sai số avg `1e-9`. Xem `docs/evidence/accepted-run.json` và `docs/evidence/movielens-final-01/`.
 
 ## Yêu cầu
 
@@ -30,7 +30,7 @@ Thực hiện trong thư mục repository. Dùng một Compose namespace mới, 
 
 `init` tạo `.env` ngẫu nhiên mode 0600; không in secret và từ chối ghi đè. `download` tải HTTPS từ GroupLens, từ chối ghi đè raw files, giữ manifest SHA-256 và README/license nguồn. Nếu đã có dữ liệu thì bỏ qua init/download sau khi kiểm tra đúng manifest. Không copy `.env` lên Git hoặc gửi qua chat.
 
-Trên máy dự án hiện tại, nguồn MovieLens đã seed: **không seed lại**. Dùng `./project.sh up`, `./project.sh run --dataset movielens --run-id demo-01` (ID mới), rồi `./project.sh verify --run-id demo-01`.
+Trên máy dự án hiện tại, nguồn MovieLens đã seed: **không seed lại**. Dùng `./project.sh up`, `./project.sh run --dataset movielens --run-id demo-live-01` (ID mới), rồi `./project.sh verify --run-id demo-live-01`.
 
 ## Output
 

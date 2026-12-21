@@ -36,3 +36,4 @@ Thumbs.db
 *.swp
 # Retrieved documentation text is local research scratch
 docs/sources/reference-*.txt
+.superpowers/

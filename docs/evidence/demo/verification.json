@@ -53,7 +53,7 @@
     ]
   ],
   "raw_comparison": "all CSV–DB–Parquet values",
-  "run_id": "demo-01",
+  "run_id": "demo-final-01",
   "sample_movies": [
     {
       "avg_rating": 3.9209302325581397,

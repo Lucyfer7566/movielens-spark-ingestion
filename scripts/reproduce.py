@@ -29,7 +29,8 @@ try:
     base=['./project.sh','--project',project]
     for args in [['build'],['up'],['download'],['profile'],['seed','--dataset','movielens'],['run','--dataset','movielens','--run-id','repro-01'],['verify','--run-id','repro-01']]: run(base+args)
     def rows(path): return {int(r['movie_id']):r for p in path.glob('part-*.csv') for r in csv.DictReader(p.open(encoding='utf-8',newline=''))}
-    a=rows(ROOT/'outputs/movielens-05/report/movies'); b=rows(clone/'outputs/repro-01/report/movies')
+    accepted=json.loads((ROOT/'docs/evidence/accepted-run.json').read_text())['accepted_run_id']
+    a=rows(ROOT/'outputs'/accepted/'report/movies'); b=rows(clone/'outputs/repro-01/report/movies')
     assert a.keys()==b.keys()
     for key in a:
         x,y=a[key],b[key]
