@@ -15,5 +15,5 @@
   "repro_namespace": "bda501-repro-academic-v2",
   "demo_run_id": "demo-academic-02",
   "review": "A1–A7 addressed; runtime/schema/type/lifecycle regression gates and current acceptance; visual review bound to PDFs",
-  "scope": "same Linux host, immutable demo sources; no cross-DB transaction, benchmark or other-host claim; instructor/rubric not supplied; no merge/push"
+  "scope": "same Linux host, immutable demo sources; no cross-DB transaction, benchmark or other-host claim; rubric not supplied; public publication is recorded separately"
 }

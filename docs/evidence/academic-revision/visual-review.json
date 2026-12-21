@@ -58,8 +58,8 @@
     20
   ],
   "artifact_sha256": {
-    "docs/report/BaoCao.pdf": "1336368316147463e14f6ba0a93bfcc44807f5fffc6eafad49a4f217452340f9",
-    "docs/slides/ThuyetTrinh.pdf": "0f9631fea5f49dd1e8d8c04109d7c5e267630596810497db98cf40e60616230d"
+    "docs/report/BaoCao.pdf": "93a8e88affd55dbb685bac21da35bd5c33d2df516f657216823665efef34e3b1",
+    "docs/slides/ThuyetTrinh.pdf": "973dc96c8ee8d057f20faf79f66ba97f7cbd1a71643ba6a57fc0c32c5ea86484"
   },
   "resolved_issues": [
     {
@@ -154,5 +154,10 @@
     "slide10": "review referred to old overlap/academic-01 snapshot; already fixed before receipt and rechecked in current final raster",
     "notes": "All20 now use whole report paragraphs or explicit excerpt notices; mutation regression rejects partial paragraph",
     "final_delta_review": "report16 and slides7/10 full-size checked after rebuild; table/chart/notes semantic readback repeated for every page/slide"
+  },
+  "instructor_update": {
+    "name": "PGS.TS. Phan Duy Hùng",
+    "source": "user supplied",
+    "checked": "New report cover and slide1 raster inspected; no overlap; semantic checks confirm instructor in DOCX/PDF/PPTX/PDF. Other content and pagination unchanged."
   }
 }

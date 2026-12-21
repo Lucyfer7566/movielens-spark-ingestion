@@ -2,6 +2,17 @@
 
 MovieLens `ml-latest-small`: danh mục phim ở **MySQL**, lượt chấm ở **MongoDB**. Spark đọc trực tiếp hai DB, kiểm hợp đồng, ghi snapshot Parquet rồi tạo một dòng báo cáo cho mỗi phim. Chạy batch `local[2]`, không có Kafka, ML, cloud hay Hadoop/YARN.
 
+## Hồ sơ đồ án
+
+**Giảng viên hướng dẫn: PGS.TS. Phan Duy Hùng.** Thông tin nhóm ở `docs/team.json` và bìa hồ sơ.
+
+| Tài liệu | Bản xem | Bản chỉnh sửa |
+|---|---|---|
+| Báo cáo học thuật — 10 chương | [PDF](docs/report/BaoCao.pdf) | [Word](docs/report/BaoCao.docx) |
+| Slide Material light | [PDF](docs/slides/ThuyetTrinh.pdf) | [PowerPoint](docs/slides/ThuyetTrinh.pptx) |
+
+Repository chỉ chứa mã nguồn, tests, hồ sơ/builder và evidence nhỏ để kiểm chứng. `.env`, CSV/ZIP gốc, DB volumes, output hàng loạt, venv và cache/render cục bộ được loại khỏi Git. Giữ lịch sử commit để truy về đúng runtime revision của các run, không đổi code identity trong evidence. Xem `docs/publication.md` về phạm vi công khai.
+
 ## Kết quả đã kiểm chứng
 
 Run chuẩn **`academic-03`**, chạy lặp `academic-04`: **9.742 phim / 100.836 ratings / 610 users / 18 phim chưa chấm**. Đã so toàn bộ giá trị CSV–DB–Parquet và toàn bộ report bằng Python độc lập; hai run bằng nhau theo khóa với sai số avg `1e-9`. Xem `docs/evidence/accepted-run.json` và `docs/evidence/academic-03/`.
@@ -88,7 +99,7 @@ Script tạo namespace tên duy nhất, build/up/seed fixture, chạy all tests,
 - `docs/slides/ThuyetTrinh.pptx`, speaker notes; `docs/demo/` cho demo và Q&A.
 - `docs/reproducibility.md`: bằng chứng clone sạch cùng host.
 - `docs/release-checklist.md`: gate nghiệm thu và giới hạn.
-- Tên/MSSV 4 thành viên đã điền theo ảnh, lưu ở `docs/team.json`. Giảng viên và rubric/mẫu bìa chưa được cung cấp; nhóm đối chiếu trước khi nộp.
+- Tên/MSSV 4 thành viên đã điền theo ảnh, lưu ở `docs/team.json`. Giảng viên: **PGS.TS. Phan Duy Hùng**. Rubric/mẫu bìa chưa được cung cấp; nhóm đối chiếu trước khi nộp.
 
 ## Nguồn dữ liệu và điều kiện sử dụng
 

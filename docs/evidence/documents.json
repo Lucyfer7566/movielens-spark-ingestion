@@ -36,10 +36,10 @@
       "visual_review": "separate manual raster review required"
     },
     "artifact_sha256": {
-      "docs/report/BaoCao.docx": "d6952331e85c0974e544a8dc14358347fb283e393a5436cde96495b5a28468d5",
-      "docs/report/BaoCao.pdf": "1336368316147463e14f6ba0a93bfcc44807f5fffc6eafad49a4f217452340f9",
-      "docs/slides/ThuyetTrinh.pptx": "85d1bf89e86ba406a584af755e83c0d96ac16b74523d419618bf4d1d6f9e0ea0",
-      "docs/slides/ThuyetTrinh.pdf": "0f9631fea5f49dd1e8d8c04109d7c5e267630596810497db98cf40e60616230d"
+      "docs/report/BaoCao.docx": "3b45a66bb5b45373a9261e555dc4426f0da3e5e6e2e02ce4dbf470d434b39ac9",
+      "docs/report/BaoCao.pdf": "93a8e88affd55dbb685bac21da35bd5c33d2df516f657216823665efef34e3b1",
+      "docs/slides/ThuyetTrinh.pptx": "9928003cacd32bce31fe80d9b4bf4ec7e1dca449c22afd77aaaaa1189cb478b6",
+      "docs/slides/ThuyetTrinh.pdf": "973dc96c8ee8d057f20faf79f66ba97f7cbd1a71643ba6a57fc0c32c5ea86484"
     }
   }
 }

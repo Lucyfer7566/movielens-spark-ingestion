@@ -90,7 +90,7 @@ def build():
     t=doc.add_table(rows=1,cols=2);t.style='Table Grid';t.rows[0].cells[0].text='Họ và tên';t.rows[0].cells[1].text='Mã học viên'
     for m in team['members']:
         c=t.add_row().cells;c[0].text=m['name'];c[1].text=m['student_id']
-    p=doc.add_paragraph('Giảng viên: chưa được cung cấp');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.first_line_indent=Cm(0)
+    p=doc.add_paragraph('Giảng viên: '+(team.get('instructor') or 'chưa được cung cấp'));p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.first_line_indent=Cm(0)
     p=doc.add_paragraph('Tháng 12 năm 2026');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.first_line_indent=Cm(0)
     # Abstract/front matter are not extra numbered chapters.
     doc.add_page_break();doc.add_paragraph('TÓM TẮT',style='FrontHeading')

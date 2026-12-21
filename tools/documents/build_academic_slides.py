@@ -83,6 +83,10 @@ def build():
     text(s,.8,2.05,5.4,2.0,'Một pipeline đa nguồn\nMột kết quả có thể kiểm toán',30,'primary',True)
     text(s,.8,4.55,5.4,1.15,'MovieLens ml-latest-small\nFull batch · Spark local[2]',22)
     table(s,6.7,2.0,5.8,3.4,['Họ và tên','Mã học viên'],[[x['name'],x['student_id']] for x in team],[.58,.42],18)
+    instructor=load('docs/team.json').get('instructor')
+    if instructor:
+        text(s,.8,6.05,11.7,.55,'Giảng viên hướng dẫn: '+instructor,22,'primary',True)
+        manifest[-1]['required_text'].append(instructor)
     # 02 — questions rather than a generic feature list.
     s=new('Bài toán không chỉ là đếm đủ dòng',['1.2. Problem Statement','1.3. Motivation, mục tiêu và câu hỏi đánh giá'],'Đầu vào là danh mục M và tương tác R; report phải giữ toàn danh mục, đúng title/count/average. Ba RQ là tiêu chí của đồ án: RQ1 kiểm nội dung, RQ2 kiểm lỗi, RQ3 kiểm lặp lại. Chúng không phải giả thuyết Spark nhanh hơn công cụ khác.')
     for x,tag,head,body in [(.7,'RQ1','Bảo toàn dữ liệu','CSV → DB → Parquet → report\nGiữ cả phim chưa chấm'),(4.9,'RQ2','Không báo success sai','Lỗi nguồn / kiểu / lifecycle\nPhải từ chối rõ ràng'),(9.1,'RQ3','Có thể tái lập','Run lặp + clone sạch\nSo giá trị, không so bytes')]:

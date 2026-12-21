@@ -1,12 +1,12 @@
 {
   "status": "passed",
-  "tracked_files_checked": 180,
+  "tracked_files_checked": 182,
   "issues": [],
   "artifact_bytes": {
-    "docs/report/BaoCao.docx": 400329,
-    "docs/report/BaoCao.pdf": 767896,
-    "docs/slides/ThuyetTrinh.pdf": 505066,
-    "docs/slides/ThuyetTrinh.pptx": 188302
+    "docs/report/BaoCao.docx": 400322,
+    "docs/report/BaoCao.pdf": 767986,
+    "docs/slides/ThuyetTrinh.pdf": 508625,
+    "docs/slides/ThuyetTrinh.pptx": 188386
   },
   "scope": "exact local .env password values and forbidden paths; not a universal secret detector"
 }

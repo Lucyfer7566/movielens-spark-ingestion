@@ -1,11 +1,24 @@
 {
   "members": [
-    {"student_id": "25MS13292", "name": "Ngô Anh Đức"},
-    {"student_id": "25MS13293", "name": "Đỗ Quang Hiệp"},
-    {"student_id": "25MS13295", "name": "Trần Quang Tùng"},
-    {"student_id": "25MS13296", "name": "Hoàng Quốc Anh"}
+    {
+      "student_id": "25MS13292",
+      "name": "Ngô Anh Đức"
+    },
+    {
+      "student_id": "25MS13293",
+      "name": "Đỗ Quang Hiệp"
+    },
+    {
+      "student_id": "25MS13295",
+      "name": "Trần Quang Tùng"
+    },
+    {
+      "student_id": "25MS13296",
+      "name": "Hoàng Quốc Anh"
+    }
   ],
   "provenance": "Tên và mã học viên do người dùng cung cấp qua ảnh; không sử dụng ngày sinh hoặc email.",
-  "instructor": null,
-  "course": "BDA501"
+  "instructor": "PGS.TS. Phan Duy Hùng",
+  "course": "BDA501",
+  "instructor_provenance": "Giảng viên và học hàm/học vị do người dùng cung cấp trực tiếp."
 }

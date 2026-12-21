@@ -25,6 +25,9 @@ def validate_report():
     for member in team:
         for value in [member['name'],member['student_id']]:
             assert compact(value) in compact(body) and compact(value) in compact(text),('member missing',value)
+    instructor=load('docs/team.json').get('instructor')
+    if instructor:
+        assert compact(instructor) in compact(body) and compact(instructor) in compact(text),'instructor missing from report'
     for value in [e['accepted_run_id'],e['repeat_run_id'],e['code_commit'][:12]]:
         assert compact(value) in compact(body) and compact(value) in compact(text),('provenance missing',value)
     assert '[CẦN ĐIỀN]' not in body,'Administrative identity placeholders remain'

@@ -16,9 +16,9 @@ Runtime logic: `efd97d457be0170fa47354006cc9d921cdb40d93`. Run chuẩn `academic
 | PPTX/PDF | PASS programmatic — 20 slide light Material-inspired, 9 bảng, 4 charts editable, notes truy report |
 | Visual toàn bộ artifacts | PASS — parent đã xem toàn bộ bản cuối, sửa slide10 và paragraph tail; gate `academic-revision/visual-review.json` gắn SHA PDF |
 | Release/hygiene | Chỉ PASS sau `check_hygiene.py` và `verify_release.py`; xem JSON, không dựa bảng này |
-| Remote / merge | KHÔNG THỰC HIỆN — chưa được người dùng phê duyệt |
+| Remote / merge | Người dùng đã duyệt tạo repo public và push; xác nhận remote ghi riêng tại `docs/publication.md` |
 
-Tên/MSSV 4 thành viên đã điền theo ảnh trong `docs/team.json`, không đưa email/ngày sinh hoặc tự bịa phân công. Giảng viên và rubric/mẫu bìa chưa được cung cấp; không giả báo đã đáp ứng mẫu trường.
+Tên/MSSV 4 thành viên đã điền theo ảnh trong `docs/team.json`, không đưa email/ngày sinh hoặc tự bịa phân công. Giảng viên: **PGS.TS. Phan Duy Hùng**. Rubric/mẫu bìa chưa được cung cấp; không giả báo đã đáp ứng mẫu trường.
 
 Giới hạn: chỉ một Linux host, nguồn bất biến; không transaction/snapshot xuyên DB, benchmark so framework, streaming hoặc cluster. Verifier collect dùng cho dữ liệu nhỏ; chưa kiểm PowerPoint native trên máy thành viên khác. Pyright ngoài document venv có thể báo missing imports; imports document packages trong venv đã được thực thi thành công, không cài thêm vào Python Hermes/Hadoop để che cảnh báo.
 
