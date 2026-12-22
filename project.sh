@@ -146,7 +146,7 @@ PY
     [[ "$suite" == unit ]] || runner=seed-job
     compose run --rm "${deps[@]}" -e PYTHONPATH=/opt/app/src \
       -v "$ROOT/src:/opt/app/src:ro" -v "$ROOT/tests:/workspace/tests:ro" -v "$ROOT/scripts:/workspace/scripts:ro" \
-      -v "$ROOT/project.sh:/workspace/project.sh:ro" \
+      -v "$ROOT/project.sh:/workspace/project.sh:ro" -v "$ROOT/compose.yaml:/workspace/compose.yaml:ro" \
       "$runner" python -m pytest -q -p no:cacheprovider "$test_path"
     ;;
   smoke)

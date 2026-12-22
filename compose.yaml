@@ -30,9 +30,9 @@ services:
     depends_on:
       hdfs-init: {condition: service_completed_successfully}
     healthcheck:
-      test: ["CMD-SHELL", "hdfs dfs -ls / >/dev/null 2>&1"]
-      interval: 5s
-      timeout: 5s
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 5 'http://127.0.0.1:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeInfo' | grep -Eq '\"Safemode\"[[:space:]]*:[[:space:]]*\"\"'"]
+      interval: 10s
+      timeout: 8s
       retries: 30
       start_period: 20s
     networks: [project-net]
@@ -47,10 +47,10 @@ services:
       - ./docker/hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
     depends_on:
       hdfs-init: {condition: service_completed_successfully}
-      namenode: {condition: service_healthy}
+      namenode: {condition: service_started}
     healthcheck:
-      test: ["CMD-SHELL", "hdfs dfsadmin -report 2>/dev/null | grep -q 'Live datanodes (1)'"]
-      interval: 5s
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 5 'http://namenode:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeInfo' | grep -Fq 'datanode:9866'"]
+      interval: 10s
       timeout: 8s
       retries: 30
       start_period: 20s
