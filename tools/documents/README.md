@@ -1,6 +1,6 @@
 # Tái tạo hồ sơ học thuật
 
-Nguồn số liệu duy nhất được chọn bởi `docs/evidence/accepted-run.json` (hiện tại `academic-03` / `academic-04`). Không lấy số liệu từ checkbox của plan hoặc mutable Docker image tag. Runtime revision và image content ID nằm trong evidence của chính run đó.
+Nguồn số liệu duy nhất được chọn bởi `docs/evidence/accepted-run.json` (hiện tại `hdfs-accept-20261222-b` / `hdfs-accept-20261222-c`). Không lấy số liệu từ checkbox của plan hoặc mutable Docker image tag. Runtime revision, image content ID, HDFS URI và server/client version đều phải lấy từ evidence của chính run đó.
 
 ## Môi trường
 
@@ -25,7 +25,7 @@ python3 -m venv .venv/documents
 ## Nguồn biên soạn
 
 - Nội dung report: `docs/report/report-template.md`; metadata nhóm: `docs/team.json`; references: `docs/sources/academic-references.json`, việc đọc nguồn: `academic-ledger.json` và `research-notes.md`.
-- `BaoCao.md` là output, không sửa trực tiếp nếu muốn giữ thay đổi sau rebuild.
+- `BaoCao.md` là output, không sửa trực tiếp nếu muốn giữ thay đổi sau rebuild. Builder lấy HDFS URI, server image pin, server version và Hadoop client version từ metrics/provenance của accepted run; không hardcode provenance vào report.
 - Slide: `build_academic_slides.py`, outline/metadata dưới `docs/slides/`. Notes trích nội dung từ đúng section của report; không đưa ngày sinh/email vào hồ sơ.
 - CSV phân tích thật và run intervals: `analyze_data.py` → `docs/evidence/academic-revision/analysis.json`, figures dưới `docs/assets/academic/`. Bắt buộc có CSV live cùng manifest để tính lại; CSV/ZIP/large output không commit.
 - Unit/integration/E2E totals được đọc từ fixture summary, không hardcode. Nếu runtime thay đổi phải chạy suite + accepted/repeat + verifier trước khi rebuild.

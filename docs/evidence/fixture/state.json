@@ -1,21 +1,21 @@
 {
-  "completed_at_utc": "2026-12-22T03:20:38.662140+00:00",
+  "completed_at_utc": "2026-12-22T08:59:07.843425+00:00",
   "dataset": "fixture",
   "distinct_users": 2,
   "expected_movies_rows": 3,
   "expected_ratings_rows": 3,
-  "hdfs_run_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good",
+  "hdfs_run_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797929678001506704-good",
   "movies_rows": 3,
   "ratings_rows": 3,
   "report_export": "report/movies",
-  "report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/report/movies",
-  "run_id": "bda501-test-1797909097038363265-good",
+  "report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797929678001506704-good/report/movies",
+  "run_id": "bda501-test-1797929678001506704-good",
   "snapshots": {
     "movies": "raw/movies",
     "ratings": "raw/ratings"
   },
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
-  "started_at_utc": "2026-12-22T03:19:18.474949+00:00",
+  "started_at_utc": "2026-12-22T08:58:41.417493+00:00",
   "status": "success",
   "unrated_movies": 1
 }

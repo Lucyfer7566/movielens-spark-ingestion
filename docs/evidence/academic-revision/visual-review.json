@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "review_method": "Parent visually inspected all report contact sheets and all slide contact sheets; full-size spot checks for architecture, slide10 lifecycle, slide14 timing chart, report28 traceability and references. Programmatic matrix/cell comparisons run separately.",
+  "review_method": "After rebuilding the report and slides against the final fixture evidence (165 unit, 8 integration / 1 skipped, 4 E2E), visually inspected fresh contact sheets covering all 32 report pages and all 20 slides. Full-size final-layout rechecks: report pages 16 and 26; slides 7 and 12. Programmatic matrix/cell comparisons and semantic readbacks run separately.",
   "report_pages_reviewed": [
     1,
     2,
@@ -58,8 +58,10 @@
     20
   ],
   "artifact_sha256": {
-    "docs/report/BaoCao.pdf": "93a8e88affd55dbb685bac21da35bd5c33d2df516f657216823665efef34e3b1",
-    "docs/slides/ThuyetTrinh.pdf": "973dc96c8ee8d057f20faf79f66ba97f7cbd1a71643ba6a57fc0c32c5ea86484"
+    "docs/report/BaoCao.docx": "f07bb8e3c69e02170a74d842b983cdfddf4b993a9cef6a3b487c75e6aa951084",
+    "docs/report/BaoCao.pdf": "afa51bbea9e579ec10783f1658f6bb96c057f644ad728f924dce15e5e1166f80",
+    "docs/slides/ThuyetTrinh.pptx": "349a0db8feb97badb153503ad7118b845abca94a3ed59b453208302267ab29cd",
+    "docs/slides/ThuyetTrinh.pdf": "2579a43f8b473a23cbcd8411809b5ea20ece36d83504764e7bba5c9c7140e710"
   },
   "resolved_issues": [
     {
@@ -85,9 +87,24 @@
       "page": 7,
       "issue": "A4 architecture bitmap labels too small for projection",
       "fix": "Replaced with wide native editable PowerPoint diagram, 17–20pt labels and directional triangle heads; full-size raster checked"
+    },
+    {
+      "artifact": "report",
+      "page": 16,
+      "issue": "HDFS flow annotations overlapped data-flow connectors in the architecture figure",
+      "fix": "Moved read-back and transform labels into clear whitespace; a geometry regression test checks node clearance and final full-size raster was reviewed"
+    },
+    {
+      "artifact": "slides",
+      "page": 7,
+      "issue": "Read-back and canonical-write labels crossed diagonal data-flow arrows",
+      "fix": "Moved both labels off connectors and nodes; a geometry regression test checks node/arrow clearance and final full-size raster was reviewed"
     }
   ],
   "unresolved_issues": [],
+  "non_blocking_observations": [
+    "The final six table-of-contents entries continue onto report page 4; they remain readable and the page is not blank."
+  ],
   "limitations": [
     "Visual inspection is not proof of all possible typography errors.",
     "Rendering was LibreOffice on this Linux host, not native PowerPoint/Word on other member machines.",
@@ -153,7 +170,7 @@
     ],
     "slide10": "review referred to old overlap/academic-01 snapshot; already fixed before receipt and rechecked in current final raster",
     "notes": "All20 now use whole report paragraphs or explicit excerpt notices; mutation regression rejects partial paragraph",
-    "final_delta_review": "report16 and slides7/10 full-size checked after rebuild; table/chart/notes semantic readback repeated for every page/slide"
+    "final_delta_review": "Fresh rebuild review covered report pages 16 and 26 plus slide 7 architecture and slide 12 test chart at full size; current PDF/PPTX hashes are recorded above. Programmatic table/chart/notes readback and cell comparisons passed for all pages/slides."
   },
   "instructor_update": {
     "name": "PGS.TS. Phan Duy Hùng",

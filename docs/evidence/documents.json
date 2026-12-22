@@ -1,5 +1,5 @@
 {
-  "accepted_run_id": "academic-03",
+  "accepted_run_id": "hdfs-accept-20261222-b",
   "report_pages": 32,
   "slide_count": 20,
   "report_docx_readback": "passed",
@@ -16,7 +16,7 @@
       "reference_count": 12,
       "toc_fields_refreshed": true,
       "docx_pdf_table_cells": "all compared",
-      "accepted_run_id": "academic-03",
+      "accepted_run_id": "hdfs-accept-20261222-b",
       "team_student_ids": [
         "25MS13292",
         "25MS13293",
@@ -31,15 +31,15 @@
       "editable_tables": 9,
       "editable_charts": 4,
       "style": "Material-inspired 3 light; Roboto; surface/container/on-surface/primary roles; editable data tables and charts",
-      "accepted_run_id": "academic-03",
+      "accepted_run_id": "hdfs-accept-20261222-b",
       "notes_traceable_to_report": true,
       "visual_review": "separate manual raster review required"
     },
     "artifact_sha256": {
-      "docs/report/BaoCao.docx": "3b45a66bb5b45373a9261e555dc4426f0da3e5e6e2e02ce4dbf470d434b39ac9",
-      "docs/report/BaoCao.pdf": "93a8e88affd55dbb685bac21da35bd5c33d2df516f657216823665efef34e3b1",
-      "docs/slides/ThuyetTrinh.pptx": "9928003cacd32bce31fe80d9b4bf4ec7e1dca449c22afd77aaaaa1189cb478b6",
-      "docs/slides/ThuyetTrinh.pdf": "973dc96c8ee8d057f20faf79f66ba97f7cbd1a71643ba6a57fc0c32c5ea86484"
+      "docs/report/BaoCao.docx": "f07bb8e3c69e02170a74d842b983cdfddf4b993a9cef6a3b487c75e6aa951084",
+      "docs/report/BaoCao.pdf": "afa51bbea9e579ec10783f1658f6bb96c057f644ad728f924dce15e5e1166f80",
+      "docs/slides/ThuyetTrinh.pptx": "349a0db8feb97badb153503ad7118b845abca94a3ed59b453208302267ab29cd",
+      "docs/slides/ThuyetTrinh.pdf": "2579a43f8b473a23cbcd8411809b5ea20ece36d83504764e7bba5c9c7140e710"
     }
   }
 }

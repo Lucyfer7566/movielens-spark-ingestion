@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import time
+from evidence_text import normalize_cli_output
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
@@ -51,26 +52,33 @@ try:
     run(base + ["verify", "--run-id", project + "-good"])
 
     negatives = []
+    expected_service_failures = {
+        "mysql": ("read_source_metadata", "SourceReadError", "source metadata read failed (DatabaseError)"),
+        "mongo": ("read_source_metadata", "SourceReadError", "source metadata read failed (ServerSelectionTimeoutError)"),
+        "namenode": ("reserve_hdfs", "IllegalArgumentException", "UnknownHostException: namenode"),
+        "datanode": ("reserve_hdfs", "Py4JJavaError", "could only be written to 0 of the 1 minReplication nodes"),
+    }
     for service in ["mysql", "mongo", "namenode", "datanode"]:
         try:
             run(compose + ["stop", service])
             run_id = project + "-down-" + service
-            run(base + ["run", "--no-up", "--dataset", "fixture", "--run-id", run_id], expected=2)
+            failure_output = run(base + ["run", "--no-up", "--dataset", "fixture", "--run-id", run_id], expected=2)
             failed_run = ROOT / "outputs" / run_id
             state = json.loads((failed_run / "state.json").read_text())
             failure = json.loads((failed_run / "failure.json").read_text())
+            expected_stage, expected_type, expected_marker = expected_service_failures[service]
             assert state["status"] == "failed"
-            assert state["failed_stage"] == failure["stage"]
+            assert state["failed_stage"] == failure["stage"] == expected_stage
+            assert failure["error_type"] == expected_type
+            assert expected_marker in failure_output
             assert not (failed_run / "metrics.json").exists()
-            if service == "namenode":
-                assert failure["stage"] == "reserve_hdfs"
-            if service == "datanode":
-                assert failure["stage"] in {"reserve_hdfs", "write_movies_snapshot"}
             assert (good / "metrics.json").read_bytes() == saved_metrics
             negatives.append({
                 "case": service + " stopped/not-ready",
                 "exit_code": 2,
                 "failure_stage": failure["stage"],
+                "failure_type": failure["error_type"],
+                "failure_evidence": expected_marker,
                 "status": "passed",
             })
         finally:
@@ -92,6 +100,7 @@ try:
             "case": "HDFS permission denied",
             "exit_code": 2,
             "failure_stage": failure["stage"],
+            "failure_type": failure["error_type"],
             "status": "passed",
         })
     finally:
@@ -99,7 +108,7 @@ try:
 
     stale_root = ROOT / "outputs" / "stale-path-retry"
     run_id = project + "-good"
-    run(
+    stale_output = run(
         compose + [
             "run", "--rm", "--no-deps", "spark-job", "python", "-m",
             "movielens_ingest.pipeline", "--dataset", "fixture", "--run-id", run_id,
@@ -107,6 +116,7 @@ try:
         ],
         expected=2,
     )
+    assert "already has an HDFS output path" in stale_output
     stale_run = stale_root / run_id
     stale_failure = json.loads((stale_run / "failure.json").read_text())
     assert stale_failure["stage"] == "reserve_hdfs"
@@ -116,6 +126,8 @@ try:
         "case": "stale HDFS run path",
         "exit_code": 2,
         "failure_stage": stale_failure["stage"],
+        "failure_type": stale_failure["error_type"],
+        "failure_evidence": "already has an HDFS output path",
         "status": "passed",
     })
 
@@ -147,7 +159,10 @@ try:
     }
     (evidence / "test-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     (evidence / "compose-images.json").write_text(json.dumps(compose_images, indent=2) + "\n")
-    (evidence / "hdfs-status.txt").write_text(hdfs_status, encoding="utf-8")
+    normalized_hdfs_status = normalize_cli_output(hdfs_status)
+    assert all(line == line.rstrip() for line in normalized_hdfs_status.splitlines())
+    assert normalized_hdfs_status.endswith("\n") and not normalized_hdfs_status.endswith("\n\n")
+    (evidence / "hdfs-status.txt").write_text(normalized_hdfs_status, encoding="utf-8")
     for name in ["metrics.json", "state.json", "verification.json", "audit.json"]:
         (evidence / name).write_bytes((good / name).read_bytes())
 finally:
@@ -155,6 +170,5 @@ finally:
         run(base + ["down"])
     finally:
         (evidence / "acceptance.log").write_text(
-            "\n".join(line.rstrip() for line in "\n".join(log).splitlines()) + "\n",
-            encoding="utf-8",
+            normalize_cli_output("\n".join(log)), encoding="utf-8"
         )

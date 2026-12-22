@@ -156,6 +156,14 @@ Nguồn: thiết kế của đồ án. Verifier là tiến trình kiểm toán r
 
 Hệ thống được chia thành chuẩn bị nguồn, ingest/xử lý và kiểm toán. Seed-job có quyền ghi để thiết lập MySQL movies và MongoDB ratings. Spark-job chỉ được đọc hai DB; nó ghi snapshot Parquet vào HDFS, đọc lại các snapshot đó rồi mới transform, ghi report canonical lên HDFS và xác minh read-back trước khi công bố success. Verifier là tiến trình riêng: ngoài việc so DB và CSV nguồn, nó đọc HDFS Parquet/report trực tiếp, kiểm toàn bộ giá trị, schema, hash và bản export trên host. Sự phân tách này ngăn việc pipeline vô tình đọc trực tiếp CSV hoặc xác minh chỉ bằng counts mà vẫn tạo một báo cáo có vẻ đúng.
 
+Run chuẩn: base URI `{{hdfs_base_uri}}`.
+
+Run-relative path: `{{hdfs_run_relative}}`.
+
+Snapshots: `raw/movies/` và `raw/ratings/`.
+
+Report canonical: `report/movies/`. Các đường dẫn gốc lấy từ metrics/provenance của accepted run, không ghép từ Docker tag.
+
 MySQL, MongoDB, NameNode và DataNode chạy trong mạng Compose riêng, không publish port ra host; mỗi project có HDFS named volumes riêng. HDFS là một NameNode và một DataNode, không có HA, replication dự phòng hay bảo đảm chịu lỗi node. Thư mục host output là bind mount cho lifecycle/evidence và bản report tiện dụng; raw snapshots chuẩn không được chép ra host. Cấu hình tài khoản lấy từ .env cục bộ được Git ignore; entry point ánh xạ UID/GID rồi hạ quyền trước khi chạy job. Thiết kế phục vụ demo local, không được coi là thay thế quản trị secrets hoặc TLS cho production.
 
 ## 4.3. Module và tương tác
@@ -215,7 +223,7 @@ Bảng 5.1. Phiên bản runtime ghi trong evidence
 | MySQL / MongoDB | {{runtime_mysql}} / {{runtime_mongo}} |
 | MySQL Connector/J | 9.7.0 |
 | Mongo Spark Connector | 10.7.0, artifact Scala _2.12 |
-| Spark Hadoop client / HDFS server | 3.3.4 / Hadoop 3.4.3, server image pin theo digest |
+| Spark Hadoop client / HDFS server | {{hadoop_client_version}} / Hadoop {{hdfs_server_version}}, server image pin theo digest |
 
 Runtime được build thành image với các JAR và phụ thuộc bắc cầu cần thiết. JDBC reader khai báo driver và schema cột movies; Mongo reader chỉ định collection cùng schema tạm để bảo toàn IDs trước cast. Việc đóng JAR lúc build tách điều kiện mạng lúc demo khỏi bước ingest, nhưng không miễn yêu cầu kiểm tương thích Java/Spark/Scala/connector.[@JDBC][@MONGO]
 
@@ -254,10 +262,16 @@ Bảng 6.1. Môi trường quan sát trên host thực nghiệm
 | Kiến trúc / Linux kernel | {{architecture}} / {{kernel}} |
 | Docker / Compose | {{docker_version}} / {{compose_version}} |
 | Spark master | local[2], một host, không phải hai node |
-| HDFS runtime | Compose single-node Hadoop 3.4.3; persistent volumes theo project, không HA |
+| HDFS runtime | Compose single-node Hadoop {{hdfs_server_version}}; persistent volumes theo project, không HA |
 | Nguồn | Full batch, hai DB giữ bất biến khi đối chiếu |
 
-Run được chọn dùng HDFS URI `{{hdfs_run_uri}}`; server image là `{{hdfs_server_image}}`, Spark bundle Hadoop client `{{hadoop_client_version}}`. URI minh họa đường dẫn canonical thực tế trong volume của Compose project; không phải đường dẫn HDFS host.
+Run chuẩn: `{{accepted_run_id}}`.
+
+Full HDFS URI và image SHA-256 pin được lưu trong metrics/provenance.
+
+HDFS server tag: `{{hdfs_server_tag}}`; Spark Hadoop client: `{{hadoop_client_version}}`.
+
+Địa chỉ nội bộ thuộc Compose project, không phải HDFS host.
 
 Thông tin phần cứng được đọc lại trên host; nó không phải phép đo CPU/RAM peak trong các run đã lưu. Image nền/DB và dependencies được pin/ghi phiên bản, nhưng các gói apt/build tooling chưa có snapshot mirror, nên không tuyên bố mọi build tương lai giống nhau từng byte. Không thu thập đủ dữ liệu để đưa ra giới hạn tài nguyên tối thiểu có bảo đảm.
 
@@ -399,7 +413,7 @@ Ngoài ra, pin image/dependency và log clone không bảo đảm mọi build t�
 
 ## 8.4. Sự nhất quán giữa mục tiêu, triển khai và kết quả
 
-RQ1 có bằng chứng full-value comparison qua HDFS snapshots/report canonical và bảo toàn phim chưa chấm; RQ2 có negative tests cụ thể gồm lỗi HDFS; RQ3 có run lặp và clone cùng host. ML/streaming/YARN không thuộc mục tiêu, nên không triển khai là giữ phạm vi. Tính đúng, tái lập và khả năng khái quát là ba tiêu chí riêng, không tự suy ra lẫn nhau.
+RQ1: so toàn giá trị qua HDFS, giữ phim chưa chấm. RQ2: negative tests gồm lỗi HDFS. RQ3: run lặp và clone cùng host. ML/streaming/YARN ngoài phạm vi. Tính đúng, tái lập và khả năng khái quát là các tiêu chí riêng.
 
 # 9. Conclusion & Future Work
 

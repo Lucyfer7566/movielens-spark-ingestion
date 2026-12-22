@@ -106,12 +106,12 @@
 
 **Files:** `project.sh`, `scripts/acceptance.py`/scripts liên quan, `tests/e2e/`, `docs/evidence/`.
 
-- [ ] Cập nhật lệnh `init/build/up/status/run/verify/down` theo dependency order: DB và HDFS healthy trước job; không khởi động pipeline trước readiness.
-- [ ] Tạo fixture namespace HDFS riêng và negative tests cho NameNode/DataNode down, not-ready, permission fail, stale path; xác minh mọi failure exit status/log/state.
-- [ ] Chạy full suite, security/secret scan, HDFS smoke, fixture E2E; lưu logs sanitized, Compose/image/version provenance, test summary.
-- [ ] Chạy seed và pipeline MovieLens thật trong project namespace mới; xác minh raw snapshots và report tồn tại trên HDFS, đọc lại được, 9,742 phim/100,836 ratings/18 phim không rating chỉ ghi nếu runtime quan sát xác nhận.
-- [ ] Chạy run thứ hai với dữ liệu nguồn bất biến và verify nội dung; tạo accepted-run evidence mới gắn commit/package/image identities.
-- [ ] Kiểm tra restart HDFS giữ được dữ liệu đúng theo volume và `down` không xóa data; không giả định clone sạch nếu cache/volume được tái sử dụng.
+- [x] Cập nhật lệnh `init/build/up/status/run/verify/down` theo dependency order: DB và HDFS healthy trước job; không khởi động pipeline trước readiness.
+- [x] Tạo fixture namespace HDFS riêng và negative tests cho NameNode/DataNode down, not-ready, permission fail, stale path; xác minh mọi failure exit status/log/state.
+- [x] Chạy full suite, security/secret scan, HDFS smoke, fixture E2E; lưu logs sanitized, Compose/image/version provenance, test summary.
+- [x] Chạy seed và pipeline MovieLens thật trong project namespace mới; xác minh raw snapshots và report tồn tại trên HDFS, đọc lại được, 9,742 phim/100,836 ratings/18 phim không rating chỉ ghi nếu runtime quan sát xác nhận.
+- [x] Chạy run thứ hai với dữ liệu nguồn bất biến và verify nội dung; tạo accepted-run evidence mới gắn commit/package/image identities.
+- [x] Kiểm tra restart HDFS giữ được dữ liệu đúng theo volume và `down` không xóa data; không giả định clone sạch nếu cache/volume được tái sử dụng.
 
 **Đạt khi:** toàn acceptance chạy trên HDFS thật với evidence có thể truy nguyên.
 
@@ -119,11 +119,13 @@
 
 **Files:** `README.md`, `docs/reproducibility.md`, `docs/demo/*`, `docs/report/*`, `docs/slides/*`, builders/verifiers, `docs/evidence/`.
 
-- [ ] Cập nhật lệnh chạy từ đầu: build/up HDFS, readiness, seed, run, HDFS path inspect, verify, stop/restart; ghi rõ Compose HDFS không phải host cluster và giới hạn single-node.
-- [ ] Sửa project spec/report template/README/plan liên quan không còn mô tả HDFS ngoài scope; mô tả đúng snapshots → read-back → transform → report.
-- [ ] Cập nhật report và slide từ accepted evidence mới, sơ đồ kiến trúc, bảng phiên bản, kết quả fixture/real run và giới hạn; không giữ số liệu runtime cũ không tương thích.
-- [ ] Rebuild DOCX/PDF/PPTX/PDF slides; chạy document validators, đọc lại nội dung và số liệu, render mọi trang/slide và review trực quan mới; cập nhật artifact hashes/visual-review.
-- [ ] Thử tái lập bằng clone/namespace/volumes mới thuộc project; ghi chính xác những gì được cache, không gọi một namespace sạch trên cùng host là kiểm tra nhiều máy.
+- [x] Cập nhật lệnh chạy từ đầu: build/up HDFS, readiness, seed, run, HDFS path inspect, verify, stop/restart; ghi rõ Compose HDFS không phải host cluster và giới hạn single-node.
+- [x] Sửa project spec/report template/README/plan liên quan không còn mô tả HDFS ngoài scope; mô tả đúng snapshots → read-back → transform → report.
+- [x] Cập nhật report và slide từ accepted evidence mới, sơ đồ kiến trúc, bảng phiên bản, kết quả fixture/real run và giới hạn; không giữ số liệu runtime cũ không tương thích.
+- [x] Rebuild DOCX/PDF/PPTX/PDF slides; chạy document validators, đọc lại nội dung và số liệu, render mọi trang/slide và review trực quan mới; cập nhật artifact hashes/visual-review.
+- [x] Thử tái lập bằng clone/namespace/volumes mới thuộc project; ghi chính xác những gì được cache, không gọi một namespace sạch trên cùng host là kiểm tra nhiều máy.
+
+**Kết quả kiểm chứng:** README first-time flow được đối chiếu với `project.sh` và các lệnh thực tế trong `docs/evidence/reproducibility.log` (init → build → up → download → profile → seed → run → verify → down). Demo live mới `demo-live-20261222T072024Z` pass độc lập. Reproduction cùng host so 9.742 rows. DOCX/PDF/PPTX/PDF slides đã rebuild và semantic/readback gates pass; visual review phủ 32 trang report/20 slide, gắn SHA hiện hành, không còn unresolved issue.
 
 **Đạt khi:** tài liệu chạy được và phản ánh đúng kiến trúc/evidence mới; không stale artifacts.
 
@@ -146,4 +148,4 @@
 - README/demo/report/slides/evidence được refresh từ run mới; validators và render review mới đạt.
 - Release summary nêu chính xác những gì đã xác minh và giới hạn; không push khi acceptance hoặc publication checks còn blocked.
 
-**Chưa thực hiện:** tài liệu này chỉ ghi kế hoạch; chưa thay đổi runtime, tests, HDFS services hay báo cáo/slide.
+**Trạng thái thực hiện:** Task 1–7 đã hoàn tất theo SDD ledger. Task 8 còn release verification, hygiene/publication scan, independent whole-branch review và cập nhật trạng thái local; chưa merge hoặc push.

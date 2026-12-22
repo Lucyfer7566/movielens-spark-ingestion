@@ -14,10 +14,19 @@ ROOT=Path(__file__).resolve().parents[2]
 CHAPTERS=['Introduction','Related Works & Theoretical Background','Data','System Design & Architecture','Methodology & Implementation','Testing & Experimental Setup','Results & Analysis','Critical Discussion','Conclusion & Future Work','References']
 def load(p):return json.loads((ROOT/p).read_text())
 def compact(text):return re.sub(r'\s+','',unicodedata.normalize('NFC',text).replace('\u00ad','')).casefold()
+def validate_hdfs_architecture_text(text):
+    flattened=compact(text)
+    required=['hdfs://namenode:9000/bda501','raw/movies','raw/ratings','đọc lại các snapshot','report canonical']
+    missing=[value for value in required if compact(value) not in flattened]
+    if missing:raise AssertionError('HDFS architecture description incomplete: '+', '.join(missing))
+    return True
 def pdf_text(path):return subprocess.check_output(['pdftotext','-layout',str(path),'-'],text=True)
 def validate_report():
     doc=Document(ROOT/'docs/report/BaoCao.docx');pdfpath=ROOT/'docs/report/BaoCao.pdf';pdf=PdfReader(pdfpath);text=pdf_text(pdfpath)
     body='\n'.join(p.text for p in doc.paragraphs)+'\n'+'\n'.join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    body='\\n'.join(p.text for p in doc.paragraphs)+'\\n'+'\\n'.join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    validate_hdfs_architecture_text(body)
+    validate_hdfs_architecture_text(text)
     headings=[p.text for p in doc.paragraphs if p.style.name=='Heading 1']
     expected=[f'{i}. {name}' for i,name in enumerate(CHAPTERS,1)]
     if headings!=expected:raise AssertionError(('10 chapter structure',headings))
