@@ -90,6 +90,7 @@ class HdfsStorage:
             self.spark.read.schema(REPORT_SCHEMA)
             .option("header", True)
             .option("nullValue", "")
+            .option("escape", '"')
             .option("mode", "FAILFAST")
             .csv(uri)
         )

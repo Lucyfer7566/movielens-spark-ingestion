@@ -39,6 +39,40 @@ def test_spark_writes_and_reads_parquet_on_hdfs():
             spark.stop()
 
 
+def test_hdfs_report_readback_preserves_embedded_quotes_commas_and_unicode():
+    """The canonical Spark CSV reader must decode writer-escaped titles losslessly."""
+    from uuid import uuid4
+
+    from movielens_ingest.transforms import REPORT_SCHEMA
+
+    spark = (
+        SparkSession.builder.master("local[1]")
+        .appName("BDA501HdfsCsvRoundTrip")
+        .config("spark.ui.enabled", "false")
+        .config("spark.sql.shuffle.partitions", "1")
+        .getOrCreate()
+    )
+    uri = f"{os.environ['HDFS_BASE_URI']}/_smoke/report-{uuid4().hex}"
+    path = spark._jvm.org.apache.hadoop.fs.Path(uri)
+    fs = None
+    title = '11\'09"01, Amélie'
+    try:
+        fs = path.getFileSystem(spark._jsc.hadoopConfiguration())
+        report = spark.createDataFrame([(7789, title, 2, 4.5)], REPORT_SCHEMA)
+        storage = HdfsStorage(spark)
+        storage.write_report(report, uri)
+        actual = storage.read_report(uri).first()
+        assert actual.title == title
+        assert actual.rating_count == 2
+        assert actual.avg_rating == 4.5
+    finally:
+        try:
+            if fs is not None:
+                fs.delete(path, True)
+        finally:
+            spark.stop()
+
+
 def test_concurrent_hdfs_reservation_allows_exactly_one_owner():
     spark = (
         SparkSession.builder.master("local[2]")
