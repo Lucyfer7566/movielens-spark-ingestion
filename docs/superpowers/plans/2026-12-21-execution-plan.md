@@ -1,5 +1,7 @@
 # MovieLens Spark Ingestion — Implementation Plan
 
+> **Lịch sử:** Plan này mô tả runtime trước khi yêu cầu Hadoop/HDFS được chốt. Không dùng nó làm kiến trúc hiện hành cho HDFS; thay vào đó dùng `docs/superpowers/specs/2026-12-21-hdfs-intermediate-design.md` và `docs/superpowers/plans/2026-12-21-hdfs-intermediate-plan.md`. Các checkbox/evidence bên dưới chỉ phản ánh trạng thái cũ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking. Một người thực thi; một reviewer độc lập rà cuối. Không chờ nhóm chia việc.
 
 **Goal:** Hoàn thành và kiểm chứng đồ án «Ingest data from MySQL, MongoDB to Spark», gồm code chạy bằng Compose, báo cáo Word/PDF, PPTX và hướng dẫn demo.

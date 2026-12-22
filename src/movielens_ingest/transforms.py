@@ -1,5 +1,13 @@
 """Group ratings first, then preserve the whole movie catalog with LEFT JOIN."""
 from pyspark.sql import functions as F
+from pyspark.sql.types import DoubleType, IntegerType, LongType, StringType, StructField, StructType
+
+REPORT_SCHEMA = StructType([
+    StructField("movie_id", IntegerType(), nullable=False),
+    StructField("title", StringType(), nullable=False),
+    StructField("rating_count", LongType(), nullable=False),
+    StructField("avg_rating", DoubleType(), nullable=True),
+])
 
 def aggregate_ratings(ratings):
     return ratings.groupBy("movie_id").agg(F.count("rating").alias("rating_count"), F.avg("rating").alias("avg_rating"))

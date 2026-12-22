@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 COMPOSE_PROJECT="bda501-movielens"
-usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|down|download|profile|seed --dataset fixture|movielens|run --dataset DATASET --run-id ID|test --suite unit|integration|e2e|all|smoke}'; }
+usage() { echo 'Usage: ./project.sh [--project NAME] {init|build|up|status|hdfs-status|hdfs-smoke|down|download|profile|seed --dataset fixture|movielens|run [--no-up] --dataset DATASET --run-id ID|verify --run-id ID|test --suite unit|integration|e2e|all|smoke}'; }
 if [[ "${1:-}" == "--project" ]]; then
   [[ $# -ge 3 ]] || { usage >&2; exit 2; }
   COMPOSE_PROJECT="$2"; shift 2
@@ -15,8 +15,7 @@ pinned_compose() {
   local image_id override code
   image_id="$(docker image inspect bda501/movielens-spark:local --format '{{.Id}}')"
   [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo 'Missing immutable runtime image ID' >&2; return 2; }
-  mkdir -p "$ROOT/.superpowers"
-  override="$(mktemp "$ROOT/.superpowers/pinned-compose.XXXXXX.yaml")"
+  override="$(mktemp "${TMPDIR:-/tmp}/bda501-pinned-compose.XXXXXX.yaml")"
   printf 'services:\n  spark-job:\n    image: "%s"\n' "$image_id" > "$override"
   if LOCAL_UID="$(id -u)" LOCAL_GID="$(id -g)" docker compose -f "$ROOT/compose.yaml" -f "$override" --project-name "$COMPOSE_PROJECT" run --rm --no-deps -e BDA501_IMAGE_ID="$image_id" "$@"; then code=0; else code=$?; fi
   rm -f "$override"
@@ -49,9 +48,28 @@ print("Created .env (0600) and project directories; secret values were not displ
 PY
     ;;
   build) compose build --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" spark-job ;;
-  up) compose up -d --wait mysql mongo ;;
+  up) compose up -d --wait mysql mongo namenode datanode ;;
   status) compose ps ;;
   down) compose down ;;
+  hdfs-status)
+    compose run --rm --no-deps hdfs-tools hdfs dfsadmin -report
+    ;;
+  hdfs-smoke)
+    smoke_id="probe-${BASHPID}-$(od -An -N6 -tx1 /dev/urandom | tr -d '[:space:]')"
+    hdfs_path="/bda501/_smoke/${COMPOSE_PROJECT}/${smoke_id}"
+    probe_file="$ROOT/outputs/.hdfs-smoke-${smoke_id}.txt"
+    mkdir -p "$ROOT/outputs"
+    printf '%s\n' "hdfs-smoke-${smoke_id}" > "$probe_file"
+    trap 'rm -f "$probe_file"' EXIT
+    compose run --rm --no-deps -v "$probe_file:/workspace/hdfs-smoke-probe.txt:ro" -e HDFS_SMOKE_PATH="$hdfs_path" -e HDFS_SMOKE_EXPECTED="hdfs-smoke-${smoke_id}" hdfs-tools sh -ec '
+        hdfs dfs -mkdir -p "$HDFS_SMOKE_PATH"
+        hdfs dfs -put /workspace/hdfs-smoke-probe.txt "$HDFS_SMOKE_PATH/probe.txt"
+        actual="$(hdfs dfs -cat "$HDFS_SMOKE_PATH/probe.txt")"
+        [ "$actual" = "$HDFS_SMOKE_EXPECTED" ]
+        hdfs dfs -rm -r "$HDFS_SMOKE_PATH" >/dev/null
+        echo "HDFS read/write smoke passed: $HDFS_SMOKE_PATH"
+      '
+    ;;
   download)
     compose run --rm --no-deps -v "$ROOT/data:/workspace/data" spark-job \
       python -m movielens_ingest.download_data --project-root /workspace
@@ -82,19 +100,24 @@ PY
     esac
     ;;
   run)
-    dataset= run_id=
+    dataset= run_id= no_up=false
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --dataset) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; dataset="$2"; shift 2 ;;
         --run-id) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; run_id="$2"; shift 2 ;;
+        --no-up) no_up=true; shift ;;
         *) echo "Unknown run option: $1" >&2; usage >&2; exit 2 ;;
       esac
     done
     [[ -n "$dataset" && -n "$run_id" ]] || { usage >&2; exit 2; }
+    if [[ "$no_up" == false ]]; then
+      compose up -d --wait mysql mongo namenode datanode
+    fi
     pinned_compose spark-job python -m movielens_ingest.pipeline \
       --dataset "$dataset" --run-id "$run_id"
     ;;
   verify)
+    compose up -d --wait mysql mongo namenode datanode
     pinned_compose -v "$ROOT/data:/workspace/data:ro" -v "$ROOT/tests/fixtures:/workspace/tests/fixtures:ro" spark-job python -m movielens_ingest.verifier "$@"
     ;;
   test)
@@ -123,6 +146,7 @@ PY
     [[ "$suite" == unit ]] || runner=seed-job
     compose run --rm "${deps[@]}" -e PYTHONPATH=/opt/app/src \
       -v "$ROOT/src:/opt/app/src:ro" -v "$ROOT/tests:/workspace/tests:ro" -v "$ROOT/scripts:/workspace/scripts:ro" \
+      -v "$ROOT/project.sh:/workspace/project.sh:ro" \
       "$runner" python -m pytest -q -p no:cacheprovider "$test_path"
     ;;
   smoke)

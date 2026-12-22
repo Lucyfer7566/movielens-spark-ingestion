@@ -41,3 +41,25 @@ def test_runtime_provenance_comes_from_build_and_immutable_image(monkeypatch,tmp
     assert result['image_id']=='sha256:'+'c'*64
     assert result['code_revision']=='a'*40
     assert result['package_sha256']=='b'*64
+
+
+def test_runtime_provenance_records_spark_hadoop_and_hdfs_image(monkeypatch, tmp_path):
+    from movielens_ingest.provenance import runtime_provenance
+    import json
+
+    p = tmp_path / 'build-info.json'
+    p.write_text(json.dumps({'code_revision': 'a' * 40, 'package_sha256': 'b' * 64}))
+    monkeypatch.setenv('BDA501_IMAGE_ID', 'sha256:' + 'c' * 64)
+    monkeypatch.setenv('BDA501_BUILD_INFO', str(p))
+    monkeypatch.setenv(
+        'HDFS_IMAGE_REF',
+        'ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57',
+    )
+
+    result = runtime_provenance()
+
+    assert result['spark_version'] == '3.5.10'
+    assert result['hadoop_client_version'] == '3.3.4'
+    assert result['hdfs_server_image_ref'] == (
+        'ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57'
+    )

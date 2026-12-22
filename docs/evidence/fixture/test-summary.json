@@ -1,13 +1,13 @@
 {
-  "project": "bda501-test-1797845860649344955",
-  "fixture_run_id": "bda501-test-1797845860649344955-good",
+  "project": "bda501-test-1797909097038363265",
+  "fixture_run_id": "bda501-test-1797909097038363265-good",
   "test_results": [
     {
-      "passed": 117,
+      "passed": 153,
       "skipped": 0
     },
     {
-      "passed": 5,
+      "passed": 7,
       "skipped": 1
     },
     {
@@ -15,18 +15,50 @@
       "skipped": 0
     }
   ],
-  "database_down_tests": [
+  "negative_tests": [
     {
-      "case": "mysql stopped",
+      "case": "mysql stopped/not-ready",
       "exit_code": 2,
+      "failure_stage": "read_source_metadata",
       "status": "passed"
     },
     {
-      "case": "mongo stopped",
+      "case": "mongo stopped/not-ready",
       "exit_code": 2,
+      "failure_stage": "read_source_metadata",
+      "status": "passed"
+    },
+    {
+      "case": "namenode stopped/not-ready",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "status": "passed"
+    },
+    {
+      "case": "datanode stopped/not-ready",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "status": "passed"
+    },
+    {
+      "case": "HDFS permission denied",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "status": "passed"
+    },
+    {
+      "case": "stale HDFS run path",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
       "status": "passed"
     }
   ],
-  "secret_scan": "passed",
-  "namespace_volumes": "retained; containers stopped, no other volumes touched"
+  "secret_scan": {
+    "status": "passed",
+    "repository_hygiene_status": "passed",
+    "command_output_value_check": "passed",
+    "repository_scope": "exact local .env password values and forbidden paths; not a universal secret detector"
+  },
+  "namespace_volumes": "retained; containers stopped, no other volumes touched",
+  "hdfs_image": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57"
 }

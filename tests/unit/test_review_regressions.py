@@ -8,6 +8,28 @@ from movielens_ingest import pipeline, sources, seed
 from movielens_ingest.config import RunConfig
 from movielens_ingest.profile_data import DataValidationError, profile_csvs
 
+
+class LocalHdfsStorage:
+    def __init__(self, root, spark):
+        self.root = root
+        self.spark = spark
+
+    def _path(self, uri):
+        return self.root / uri.split("/bda501/", 1)[1]
+
+    def reserve_run(self, uri):
+        path = self._path(uri)
+        if path.exists():
+            raise pipeline.HdfsPathExistsError(uri)
+        path.mkdir(parents=True)
+
+    def write_parquet(self, frame, uri):
+        frame.write.mode("errorifexists").parquet(str(self._path(uri)))
+
+    def read_parquet(self, uri, schema):
+        return self.spark.read.schema(schema).parquet(str(self._path(uri)))
+
+
 @pytest.fixture(scope="module")
 def spark():
     s=pipeline._new_spark_session();s.conf.set("spark.sql.shuffle.partitions","1")
@@ -16,7 +38,7 @@ def spark():
 
 @pytest.fixture
 def config(tmp_path):
-    return RunConfig("fixture","review",tmp_path,"unused",3306,"unused","unused","not-a-real-secret",mongo_host="unused",mongo_database="unused",mongo_user="unused",mongo_password="unused")
+    return RunConfig("fixture","review",tmp_path,"unused",3306,"unused","unused","not-a-real-secret",mongo_host="unused",mongo_database="unused",mongo_user="unused",mongo_password="unused",hdfs_base_uri="hdfs://namenode:9000/bda501")
 
 @pytest.mark.parametrize("field",["user_id","movie_id"])
 def test_real_mongo_converter_fractional_id_cannot_pass_ingestion(spark, config, field):

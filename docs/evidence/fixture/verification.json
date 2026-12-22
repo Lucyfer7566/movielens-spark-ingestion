@@ -1,6 +1,10 @@
 {
+  "canonical_report_sha256": {
+    "part-00000-7dd9c401-82b6-4993-92cc-5dbdd1018829-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+  },
+  "canonical_report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/report/movies",
   "checked_movies": 3,
-  "completed_at": "2026-12-21T09:40:51.622686+00:00",
+  "completed_at": "2026-12-22T03:24:39.014829+00:00",
   "database_versions": {
     "mongodb": "8.0.40",
     "mysql": "8.4.13"
@@ -22,17 +26,20 @@
       5.0
     ]
   ],
-  "raw_comparison": "all CSV–DB–Parquet values",
+  "raw_comparison": "all CSV–MySQL–MongoDB–HDFS Parquet values",
   "report_sha256": {
-    "part-00000-1d8f9b96-2df1-4bee-8d35-f5f3d90e8bb9-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+    "part-00000-7dd9c401-82b6-4993-92cc-5dbdd1018829-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
   },
-  "run_id": "bda501-test-1797845860649344955-good",
+  "run_id": "bda501-test-1797909097038363265-good",
   "runtime_provenance": {
-    "code_revision": "efd97d457be0170fa47354006cc9d921cdb40d93",
+    "code_revision": "3df6d7b8f4722f61ab7746c35b07aa0681ab6a2c",
+    "hadoop_client_version": "3.3.4",
+    "hdfs_server_image_ref": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
     "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
-    "image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
-    "observed_package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
-    "package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6"
+    "image_id": "sha256:453fc5ec0203c6c5054a5e95ec60a551fdec0c073442b65acd2c68203f05790e",
+    "observed_package_sha256": "3ccd125907d8286199fd18b33443d907d92311e4da8a1a9faff41347d00210cb",
+    "package_sha256": "3ccd125907d8286199fd18b33443d907d92311e4da8a1a9faff41347d00210cb",
+    "spark_version": "3.5.10"
   },
   "sample_movies": [
     {
@@ -55,9 +62,9 @@
     }
   ],
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
-  "started_at": "2026-12-21T09:40:42.588666+00:00",
+  "started_at": "2026-12-22T03:24:06.488400+00:00",
   "status": "passed",
   "total_ratings": 3,
   "unrated_movies": 1,
-  "verification_attempt_id": "c3b01ce861db42a0aa72f6c759111c7f"
+  "verification_attempt_id": "0d23a09d4b3b489bb6822aad4849d33c"
 }

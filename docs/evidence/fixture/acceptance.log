@@ -1,5 +1,5 @@
-$ ./project.sh --project bda501-test-1797845860649344955 build
-time="2026-12-21T16:37:40+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+$ ./project.sh --project bda501-test-1797909097038363265 build
+time="2026-12-22T10:11:37+07:00" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
 #0 building with "default" instance using docker driver
 
 #1 [spark-job internal] load build definition from Dockerfile
@@ -18,109 +18,206 @@ time="2026-12-21T16:37:40+07:00" level=warning msg="Docker Compose is configured
 #4 DONE 0.0s
 
 #5 [spark-job internal] load build context
-#5 transferring context: 21.95kB done
+#5 transferring context: 19.38kB done
 #5 DONE 0.0s
 
-#6 [spark-job  5/15] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
+#6 [spark-job  6/15] COPY docker/pom.xml /tmp/pom.xml
 #6 CACHED
 
-#7 [spark-job  6/15] COPY docker/pom.xml /tmp/pom.xml
+#7 [spark-job  4/15] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
 #7 CACHED
 
-#8 [spark-job  4/15] COPY requirements/runtime.txt requirements/dev.txt ./requirements/
+#8 [spark-job  2/15] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
 #8 CACHED
 
-#9 [spark-job  2/15] RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless ca-certificates curl maven && rm -rf /var/lib/apt/lists/*
+#9 [spark-job  3/15] WORKDIR /opt/app
 #9 CACHED
 
-#10 [spark-job  3/15] WORKDIR /opt/app
+#10 [spark-job  5/15] RUN pip install --no-cache-dir -r requirements/runtime.txt -r requirements/dev.txt
 #10 CACHED
 
 #11 [spark-job  7/15] RUN mvn -q -f /tmp/pom.xml dependency:copy-dependencies -DoutputDirectory=/opt/jars -DincludeScope=runtime &&     test -s /opt/jars/mysql-connector-j-9.7.0.jar &&     find /opt/jars -maxdepth 1 -type f -name 'mongo-spark-connector_2.12-10.7.0.jar' | grep -q .
 #11 CACHED
 
 #12 [spark-job  8/15] COPY pyproject.toml README.md ./
-#12 DONE 0.0s
+#12 CACHED
 
 #13 [spark-job  9/15] COPY src/ ./src/
 #13 DONE 0.0s
 
 #14 [spark-job 10/15] RUN pip install --no-cache-dir .
-#14 1.773 Processing /opt/app
-#14 1.776   Installing build dependencies: started
-#14 5.268   Installing build dependencies: finished with status 'done'
-#14 5.269   Getting requirements to build wheel: started
-#14 6.071   Getting requirements to build wheel: finished with status 'done'
-#14 6.073   Preparing metadata (pyproject.toml): started
-#14 6.872   Preparing metadata (pyproject.toml): finished with status 'done'
-#14 6.875 Building wheels for collected packages: bda501-movielens-ingestion
-#14 6.876   Building wheel for bda501-movielens-ingestion (pyproject.toml): started
-#14 7.684   Building wheel for bda501-movielens-ingestion (pyproject.toml): finished with status 'done'
-#14 7.685   Created wheel for bda501-movielens-ingestion: filename=bda501_movielens_ingestion-0.1.0-py3-none-any.whl size=24990 sha256=7484604910da918c75ffc666d6347decbdaf23a7d239e2e0ae2d2cf5a3f70737
-#14 7.686   Stored in directory: /tmp/pip-ephem-wheel-cache-xmr_uoxq/wheels/a2/2e/ea/b3da9f85a16cb66339050d4d8b1da1181eeae7eed2abdfc5f2
-#14 7.689 Successfully built bda501-movielens-ingestion
-#14 7.710 Installing collected packages: bda501-movielens-ingestion
-#14 7.744 Successfully installed bda501-movielens-ingestion-0.1.0
-#14 7.744 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-#14 8.031
-#14 8.031 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
-#14 8.031 [notice] To update, run: pip install --upgrade pip
-#14 DONE 8.2s
+#14 2.691 Processing /opt/app
+#14 2.699   Installing build dependencies: started
+#14 8.083   Installing build dependencies: finished with status 'done'
+#14 8.084   Getting requirements to build wheel: started
+#14 9.113   Getting requirements to build wheel: finished with status 'done'
+#14 9.113   Preparing metadata (pyproject.toml): started
+#14 10.17   Preparing metadata (pyproject.toml): finished with status 'done'
+#14 10.17 Building wheels for collected packages: bda501-movielens-ingestion
+#14 10.18   Building wheel for bda501-movielens-ingestion (pyproject.toml): started
+#14 11.46   Building wheel for bda501-movielens-ingestion (pyproject.toml): finished with status 'done'
+#14 11.46   Created wheel for bda501-movielens-ingestion: filename=bda501_movielens_ingestion-0.1.0-py3-none-any.whl size=29317 sha256=9d4c9bfa75f9e2934bd2083efb1f7f21b1e4a666237369622069f69ccae04192
+#14 11.47   Stored in directory: /tmp/pip-ephem-wheel-cache-xn91cfqt/wheels/a2/2e/ea/b3da9f85a16cb66339050d4d8b1da1181eeae7eed2abdfc5f2
+#14 11.47 Successfully built bda501-movielens-ingestion
+#14 11.51 Installing collected packages: bda501-movielens-ingestion
+#14 11.57 Successfully installed bda501-movielens-ingestion-0.1.0
+#14 11.57 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#14 12.04
+#14 12.04 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#14 12.04 [notice] To update, run: pip install --upgrade pip
+#14 DONE 12.3s
 
 #15 [spark-job 11/15] RUN python -c "import json,os; from pathlib import Path; from movielens_ingest.provenance import package_fingerprint; Path('/opt/app/build-info.json').write_text(json.dumps({'code_revision':os.environ['BDA501_CODE_REVISION'],'package_sha256':package_fingerprint(Path('/opt/app/src/movielens_ingest'))}))"
-#15 DONE 0.3s
+#15 DONE 0.7s
 
 #16 [spark-job 12/15] COPY docker/entrypoint.sh /usr/local/bin/bda501-entrypoint
-#16 DONE 0.0s
+#16 DONE 0.1s
 
 #17 [spark-job 13/15] RUN chmod 0755 /usr/local/bin/bda501-entrypoint
-#17 DONE 0.2s
+#17 DONE 0.4s
 
 #18 [spark-job 14/15] RUN mkdir -p /workspace/outputs && chmod 0777 /workspace/outputs
-#18 DONE 0.2s
+#18 DONE 0.5s
 
 #19 [spark-job 15/15] WORKDIR /workspace
-#19 DONE 0.0s
+#19 DONE 0.1s
 
 #20 [spark-job] exporting to image
 #20 exporting layers
-#20 exporting layers 0.3s done
-#20 exporting manifest sha256:fd32edfada70a25cb85d8e777ef54b746521ab7cd1519a5894326103e0831d54 done
-#20 exporting config sha256:86ac5070b65c2b594d2ce42498666a7a058e709f37dca14bdaf41d6ae4e1518f done
-#20 exporting attestation manifest sha256:d69b6bd3c1978a6538354c7ed42a60a1d4b53e6bcb0902b7ce0da9fe0a5e5a18 0.0s done
-#20 exporting manifest list sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06 done
-#20 naming to docker.io/bda501/movielens-spark:local done
+#20 exporting layers 0.4s done
+#20 exporting manifest sha256:6393f7740625db4fc2dbbb7ab51f514e1c97bc8a7ec6ec2b0c87a90122b2bdae 0.0s done
+#20 exporting config sha256:5bf8b4614db53f8a6895d61e02aecc85d55b5e300824a1067fbccc28623b419f 0.0s done
+#20 exporting attestation manifest sha256:5fc93a19f58fbfc87a7260fd182ea05e87cec3bcb91f79e8ea2fca183d2e0d93 0.0s done
+#20 exporting manifest list sha256:453fc5ec0203c6c5054a5e95ec60a551fdec0c073442b65acd2c68203f05790e 0.0s done
+#20 naming to docker.io/bda501/movielens-spark:local 0.0s done
 #20 unpacking to docker.io/bda501/movielens-spark:local
-#20 unpacking to docker.io/bda501/movielens-spark:local 3.1s done
-#20 DONE 3.5s
+#20 unpacking to docker.io/bda501/movielens-spark:local 0.2s done
+#20 DONE 0.8s
 
 #21 [spark-job] resolving provenance for metadata file
 #21 DONE 0.0s
  spark-job  Built
 
-$ ./project.sh --project bda501-test-1797845860649344955 up
- Network bda501-test-1797845860649344955_project-net  Creating
- Network bda501-test-1797845860649344955_project-net  Created
- Volume bda501-test-1797845860649344955_mongo-data  Creating
- Volume bda501-test-1797845860649344955_mongo-data  Created
- Volume bda501-test-1797845860649344955_mysql-data  Creating
- Volume bda501-test-1797845860649344955_mysql-data  Created
- Container bda501-test-1797845860649344955-mysql-1  Creating
- Container bda501-test-1797845860649344955-mongo-1  Creating
- Container bda501-test-1797845860649344955-mysql-1  Created
- Container bda501-test-1797845860649344955-mongo-1  Created
- Container bda501-test-1797845860649344955-mysql-1  Starting
- Container bda501-test-1797845860649344955-mongo-1  Starting
- Container bda501-test-1797845860649344955-mongo-1  Started
- Container bda501-test-1797845860649344955-mysql-1  Started
- Container bda501-test-1797845860649344955-mongo-1  Waiting
- Container bda501-test-1797845860649344955-mysql-1  Waiting
- Container bda501-test-1797845860649344955-mongo-1  Healthy
- Container bda501-test-1797845860649344955-mysql-1  Healthy
+$ ./project.sh --project bda501-test-1797909097038363265 test --suite unit
+ Network bda501-test-1797909097038363265_project-net  Creating
+ Network bda501-test-1797909097038363265_project-net  Created
+ Network bda501-test-1797909097038363265_default  Creating
+ Network bda501-test-1797909097038363265_default  Created
+ Volume bda501-test-1797909097038363265_mongo-data  Creating
+ Volume bda501-test-1797909097038363265_mongo-data  Created
+ Volume bda501-test-1797909097038363265_mysql-data  Creating
+ Volume bda501-test-1797909097038363265_mysql-data  Created
+ Volume bda501-test-1797909097038363265_hdfs-namenode-data  Creating
+ Volume bda501-test-1797909097038363265_hdfs-namenode-data  Created
+ Volume bda501-test-1797909097038363265_hdfs-datanode-data  Creating
+ Volume bda501-test-1797909097038363265_hdfs-datanode-data  Created
+........................................................................ [ 47%]
+........................................................................ [ 94%]
+.........                                                                [100%]
+153 passed in 184.02s (0:03:04)
 
-$ ./project.sh --project bda501-test-1797845860649344955 seed --dataset fixture
- Container bda501-test-1797845860649344955-mongo-1  Running
- Container bda501-test-1797845860649344955-mysql-1  Running
+$ ./project.sh --project bda501-test-1797909097038363265 up
+ Container bda501-test-1797909097038363265-hdfs-init-1  Creating
+ Container bda501-test-1797909097038363265-mysql-1  Creating
+ Container bda501-test-1797909097038363265-mongo-1  Creating
+ Container bda501-test-1797909097038363265-mysql-1  Created
+ Container bda501-test-1797909097038363265-hdfs-init-1  Created
+ Container bda501-test-1797909097038363265-namenode-1  Creating
+ Container bda501-test-1797909097038363265-mongo-1  Created
+ Container bda501-test-1797909097038363265-namenode-1  Created
+ Container bda501-test-1797909097038363265-datanode-1  Creating
+ Container bda501-test-1797909097038363265-datanode-1  Created
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-mongo-1  Starting
+ Container bda501-test-1797909097038363265-mysql-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Started
+ Container bda501-test-1797909097038363265-mongo-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Starting
+ Container bda501-test-1797909097038363265-namenode-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-datanode-1  Starting
+ Container bda501-test-1797909097038363265-datanode-1  Started
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+
+$ ./project.sh --project bda501-test-1797909097038363265 hdfs-smoke
+HDFS read/write smoke passed: /bda501/_smoke/bda501-test-1797909097038363265/probe-2209329-6fa82a485ba5
+
+$ ./project.sh --project bda501-test-1797909097038363265 hdfs-status
+Configured Capacity: 250375106560 (233.18 GB)
+Present Capacity: 189247397937 (176.25 GB)
+DFS Remaining: 189247373312 (176.25 GB)
+DFS Used: 24625 (24.05 KB)
+DFS Used%: 0.00%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups:
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (1):
+
+Name: 172.26.0.5:9866 (bda501-test-1797909097038363265-datanode-1.bda501-test-1797909097038363265_project-net)
+Hostname: datanode
+Decommission Status : Normal
+Configured Capacity: 250375106560 (233.18 GB)
+DFS Used: 24625 (24.05 KB)
+Non DFS Used: 48334819279 (45.02 GB)
+DFS Remaining: 189247373312 (176.25 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 75.59%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Tue Dec 22 03:16:05 UTC 2026
+Last Block Report: Tue Dec 22 03:15:36 UTC 2026
+Num of Blocks: 0
+
+
+
+$ docker compose --project-name bda501-test-1797909097038363265 images --format json
+[{"ID":"sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57","ContainerName":"bda501-test-1797909097038363265-namenode-1","Repository":"ghcr.io/apache/hadoop","Tag":"","Platform":"linux/amd64","Size":748809262,"LastTagTime":"2026-12-21T16:56:50.103458646Z"},{"ID":"sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac","ContainerName":"bda501-test-1797909097038363265-mysql-1","Repository":"mysql","Tag":"","Platform":"linux/amd64","Size":231027187,"LastTagTime":"2026-12-21T05:05:05.624061575Z"},{"ID":"sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c","ContainerName":"bda501-test-1797909097038363265-mongo-1","Repository":"mongo","Tag":"","Platform":"linux/amd64","Size":320804767,"LastTagTime":"2026-12-21T05:05:26.00547269Z"},{"ID":"sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57","ContainerName":"bda501-test-1797909097038363265-hdfs-init-1","Repository":"ghcr.io/apache/hadoop","Tag":"","Platform":"linux/amd64","Size":748809262,"LastTagTime":"2026-12-21T16:56:50.103458646Z"},{"ID":"sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57","ContainerName":"bda501-test-1797909097038363265-datanode-1","Repository":"ghcr.io/apache/hadoop","Tag":"","Platform":"linux/amd64","Size":748809262,"LastTagTime":"2026-12-21T16:56:50.103458646Z"}]
+
+
+$ ./project.sh --project bda501-test-1797909097038363265 seed --dataset fixture
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
 {
   "dataset": "fixture",
   "movies_rows": 3,
@@ -129,27 +226,100 @@ $ ./project.sh --project bda501-test-1797845860649344955 seed --dataset fixture
   "status": "ready"
 }
 
-$ ./project.sh --project bda501-test-1797845860649344955 test --suite all
-........................................................................ [ 61%]
-.............................................                            [100%]
-117 passed in 71.71s (0:01:11)
- Container bda501-test-1797845860649344955-mongo-1  Running
- Container bda501-test-1797845860649344955-mysql-1  Running
-..s...                                                                   [100%]
-5 passed, 1 skipped in 24.99s
- Container bda501-test-1797845860649344955-mongo-1  Running
- Container bda501-test-1797845860649344955-mysql-1  Running
-....                                                                     [100%]
-4 passed in 24.90s
+$ ./project.sh --project bda501-test-1797909097038363265 test --suite integration
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+....s...                                                                 [100%]
+7 passed, 1 skipped in 82.45s (0:01:22)
 
-$ ./project.sh --project bda501-test-1797845860649344955 run --dataset fixture --run-id bda501-test-1797845860649344955-good
+$ ./project.sh --project bda501-test-1797909097038363265 test --suite e2e
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+....                                                                     [100%]
+4 passed in 83.16s (0:01:23)
+
+$ python3 scripts/check_hygiene.py
+{
+  "status": "passed",
+  "tracked_files_checked": 182,
+  "issues": [],
+  "artifact_bytes": {
+    "docs/report/BaoCao.docx": 400322,
+    "docs/report/BaoCao.pdf": 767986,
+    "docs/slides/ThuyetTrinh.pdf": 508625,
+    "docs/slides/ThuyetTrinh.pptx": 188386
+  },
+  "scope": "exact local .env password values and forbidden paths; not a universal secret detector"
+}
+
+$ ./project.sh --project bda501-test-1797909097038363265 run --dataset fixture --run-id bda501-test-1797909097038363265-good
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/21 09:40:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/22 03:19:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 0) / 1]
 
 [Stage 0:>                                                          (0 + 1) / 1]
+
+
+
+[Stage 41:>                                                         (0 + 1) / 1]
+
+
+
+[Stage 62:>                                                         (0 + 1) / 1]
+
+
+
+[Stage 63:>                                                         (0 + 1) / 1]
+
+
+
+[Stage 64:>                                                         (0 + 1) / 1]
 
 
 {
@@ -157,24 +327,52 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
   "distinct_users": 2,
   "movies_rows": 3,
   "ratings_rows": 3,
-  "run_id": "bda501-test-1797845860649344955-good",
+  "report_export": "report/movies",
+  "report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/report/movies",
+  "run_id": "bda501-test-1797909097038363265-good",
   "snapshots": {
-    "movies": "/workspace/outputs/bda501-test-1797845860649344955-good/raw/movies",
-    "ratings": "/workspace/outputs/bda501-test-1797845860649344955-good/raw/ratings"
+    "movies": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/raw/movies",
+    "ratings": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/raw/ratings"
   },
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
   "status": "success",
   "unrated_movies": 1
 }
 
-$ ./project.sh --project bda501-test-1797845860649344955 verify --run-id bda501-test-1797845860649344955-good
+$ ./project.sh --project bda501-test-1797909097038363265 verify --run-id bda501-test-1797909097038363265-good
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/21 09:40:44 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/22 03:20:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 
 [Stage 0:>                                                          (0 + 1) / 1]
+
+
+
+[Stage 2:>                                                          (0 + 1) / 1]
 
 
 {
@@ -202,9 +400,10 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
       "avg_rating": null
     }
   ],
-  "run_id": "bda501-test-1797845860649344955-good",
+  "run_id": "bda501-test-1797909097038363265-good",
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
-  "raw_comparison": "all CSV–DB–Parquet values",
+  "raw_comparison": "all CSV–MySQL–MongoDB–HDFS Parquet values",
+  "canonical_report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/report/movies",
   "rating_key_samples": [
     [
       10,
@@ -227,62 +426,332 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
     "mongodb": "8.0.40"
   },
   "runtime_provenance": {
-    "image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
-    "code_revision": "efd97d457be0170fa47354006cc9d921cdb40d93",
-    "package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
-    "observed_package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
+    "image_id": "sha256:453fc5ec0203c6c5054a5e95ec60a551fdec0c073442b65acd2c68203f05790e",
+    "code_revision": "3df6d7b8f4722f61ab7746c35b07aa0681ab6a2c",
+    "package_sha256": "3ccd125907d8286199fd18b33443d907d92311e4da8a1a9faff41347d00210cb",
+    "observed_package_sha256": "3ccd125907d8286199fd18b33443d907d92311e4da8a1a9faff41347d00210cb",
+    "spark_version": "3.5.10",
+    "hadoop_client_version": "3.3.4",
+    "hdfs_server_image_ref": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
     "identity_method": "host wrapper pins image by content ID; build records revision and package bytes"
   },
   "report_sha256": {
-    "part-00000-1d8f9b96-2df1-4bee-8d35-f5f3d90e8bb9-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+    "part-00000-7dd9c401-82b6-4993-92cc-5dbdd1018829-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
   },
-  "verification_attempt_id": "c3b01ce861db42a0aa72f6c759111c7f",
-  "started_at": "2026-12-21T09:40:42.588666+00:00",
-  "completed_at": "2026-12-21T09:40:51.622686+00:00"
+  "canonical_report_sha256": {
+    "part-00000-7dd9c401-82b6-4993-92cc-5dbdd1018829-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+  },
+  "verification_attempt_id": "d485ef59b4e1431da546c98c46c5d5f9",
+  "started_at": "2026-12-22T03:20:45.893380+00:00",
+  "completed_at": "2026-12-22T03:21:15.267342+00:00"
 }
 
-$ docker compose --project-name bda501-test-1797845860649344955 stop mysql
- Container bda501-test-1797845860649344955-mysql-1  Stopping
- Container bda501-test-1797845860649344955-mysql-1  Stopped
+$ docker compose --project-name bda501-test-1797909097038363265 stop mysql
+ Container bda501-test-1797909097038363265-mysql-1  Stopping
+ Container bda501-test-1797909097038363265-mysql-1  Stopped
 
-$ ./project.sh --project bda501-test-1797845860649344955 run --dataset fixture --run-id bda501-test-1797845860649344955-down-mysql
+$ ./project.sh --project bda501-test-1797909097038363265 run --no-up --dataset fixture --run-id bda501-test-1797909097038363265-down-mysql
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:21:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 run failed: source metadata read failed (DatabaseError)
 
 
-$ ./project.sh --project bda501-test-1797845860649344955 up
- Container bda501-test-1797845860649344955-mongo-1  Running
- Container bda501-test-1797845860649344955-mysql-1  Starting
- Container bda501-test-1797845860649344955-mysql-1  Started
- Container bda501-test-1797845860649344955-mongo-1  Waiting
- Container bda501-test-1797845860649344955-mysql-1  Waiting
- Container bda501-test-1797845860649344955-mongo-1  Healthy
- Container bda501-test-1797845860649344955-mysql-1  Healthy
+$ ./project.sh --project bda501-test-1797909097038363265 up
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-mysql-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
 
-$ docker compose --project-name bda501-test-1797845860649344955 stop mongo
- Container bda501-test-1797845860649344955-mongo-1  Stopping
- Container bda501-test-1797845860649344955-mongo-1  Stopped
+$ docker compose --project-name bda501-test-1797909097038363265 stop mongo
+ Container bda501-test-1797909097038363265-mongo-1  Stopping
+ Container bda501-test-1797909097038363265-mongo-1  Stopped
 
-$ ./project.sh --project bda501-test-1797845860649344955 run --dataset fixture --run-id bda501-test-1797845860649344955-down-mongo
+$ ./project.sh --project bda501-test-1797909097038363265 run --no-up --dataset fixture --run-id bda501-test-1797909097038363265-down-mongo
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:21:51 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 run failed: source metadata read failed (ServerSelectionTimeoutError)
 
 
-$ ./project.sh --project bda501-test-1797845860649344955 up
- Container bda501-test-1797845860649344955-mysql-1  Running
- Container bda501-test-1797845860649344955-mongo-1  Starting
- Container bda501-test-1797845860649344955-mongo-1  Started
- Container bda501-test-1797845860649344955-mongo-1  Waiting
- Container bda501-test-1797845860649344955-mysql-1  Waiting
- Container bda501-test-1797845860649344955-mysql-1  Healthy
- Container bda501-test-1797845860649344955-mongo-1  Healthy
+$ ./project.sh --project bda501-test-1797909097038363265 up
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-mongo-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
 
-$ ./project.sh --project bda501-test-1797845860649344955 down
- Container bda501-test-1797845860649344955-mysql-1  Stopping
- Container bda501-test-1797845860649344955-mongo-1  Stopping
- Container bda501-test-1797845860649344955-mongo-1  Stopped
- Container bda501-test-1797845860649344955-mongo-1  Removing
- Container bda501-test-1797845860649344955-mongo-1  Removed
- Container bda501-test-1797845860649344955-mysql-1  Stopped
- Container bda501-test-1797845860649344955-mysql-1  Removing
- Container bda501-test-1797845860649344955-mysql-1  Removed
- Network bda501-test-1797845860649344955_project-net  Removing
- Network bda501-test-1797845860649344955_project-net  Removed
+$ docker compose --project-name bda501-test-1797909097038363265 stop namenode
+ Container bda501-test-1797909097038363265-namenode-1  Stopping
+ Container bda501-test-1797909097038363265-namenode-1  Stopped
+
+$ ./project.sh --project bda501-test-1797909097038363265 run --no-up --dataset fixture --run-id bda501-test-1797909097038363265-down-namenode
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:22:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/22 03:22:30 WARN FileSystem: Failed to initialize fileystem hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-down-namenode: java.lang.IllegalArgumentException: java.net.UnknownHostException: namenode
+run failed: ingestion failed (IllegalArgumentException)
+
+
+$ ./project.sh --project bda501-test-1797909097038363265 up
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Starting
+ Container bda501-test-1797909097038363265-namenode-1  Started
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+
+$ docker compose --project-name bda501-test-1797909097038363265 stop datanode
+ Container bda501-test-1797909097038363265-datanode-1  Stopping
+ Container bda501-test-1797909097038363265-datanode-1  Stopped
+
+$ ./project.sh --project bda501-test-1797909097038363265 run --no-up --dataset fixture --run-id bda501-test-1797909097038363265-down-datanode
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:22:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+run failed: ingestion failed (Py4JJavaError)
+
+
+$ ./project.sh --project bda501-test-1797909097038363265 up
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-datanode-1  Starting
+ Container bda501-test-1797909097038363265-datanode-1  Started
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+
+$ docker compose --project-name bda501-test-1797909097038363265 run --rm --no-deps hdfs-tools hdfs dfs -chmod 700 /bda501
+
+$ ./project.sh --project bda501-test-1797909097038363265 run --no-up --dataset fixture --run-id bda501-test-1797909097038363265-permission-denied
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:23:32 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+run failed: ingestion failed (Py4JJavaError)
+
+
+$ docker compose --project-name bda501-test-1797909097038363265 run --rm --no-deps hdfs-tools hdfs dfs -chmod 755 /bda501
+
+$ docker compose --project-name bda501-test-1797909097038363265 run --rm --no-deps spark-job python -m movielens_ingest.pipeline --dataset fixture --run-id bda501-test-1797909097038363265-good --output-root /workspace/outputs/stale-path-retry
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:23:54 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+run failed: run ID 'bda501-test-1797909097038363265-good' already has an HDFS output path
+
+
+$ ./project.sh --project bda501-test-1797909097038363265 verify --run-id bda501-test-1797909097038363265-good
+ Container bda501-test-1797909097038363265-mysql-1  Running
+ Container bda501-test-1797909097038363265-namenode-1  Running
+ Container bda501-test-1797909097038363265-datanode-1  Running
+ Container bda501-test-1797909097038363265-mongo-1  Running
+ Container bda501-test-1797909097038363265-hdfs-init-1  Starting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Started
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Waiting
+ Container bda501-test-1797909097038363265-datanode-1  Waiting
+ Container bda501-test-1797909097038363265-mysql-1  Waiting
+ Container bda501-test-1797909097038363265-mongo-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Waiting
+ Container bda501-test-1797909097038363265-namenode-1  Healthy
+ Container bda501-test-1797909097038363265-mongo-1  Healthy
+ Container bda501-test-1797909097038363265-mysql-1  Healthy
+ Container bda501-test-1797909097038363265-datanode-1  Healthy
+ Container bda501-test-1797909097038363265-hdfs-init-1  Exited
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/22 03:24:11 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 0) / 1]
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+
+
+[Stage 2:>                                                          (0 + 1) / 1]
+
+
+{
+  "status": "passed",
+  "checked_movies": 3,
+  "total_ratings": 3,
+  "unrated_movies": 1,
+  "sample_movies": [
+    {
+      "movie_id": 1,
+      "title": "Amélie, le Fabuleux Destin",
+      "rating_count": 2,
+      "avg_rating": 4.5
+    },
+    {
+      "movie_id": 2,
+      "title": "Café Society",
+      "rating_count": 1,
+      "avg_rating": 2.5
+    },
+    {
+      "movie_id": 3,
+      "title": "Untitled Sample",
+      "rating_count": 0,
+      "avg_rating": null
+    }
+  ],
+  "run_id": "bda501-test-1797909097038363265-good",
+  "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
+  "raw_comparison": "all CSV–MySQL–MongoDB–HDFS Parquet values",
+  "canonical_report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797909097038363265-good/report/movies",
+  "rating_key_samples": [
+    [
+      10,
+      1,
+      4.0
+    ],
+    [
+      10,
+      2,
+      2.5
+    ],
+    [
+      11,
+      1,
+      5.0
+    ]
+  ],
+  "database_versions": {
+    "mysql": "8.4.13",
+    "mongodb": "8.0.40"
+  },
+  "runtime_provenance": {
+    "image_id": "sha256:453fc5ec0203c6c5054a5e95ec60a551fdec0c073442b65acd2c68203f05790e",
+    "code_revision": "3df6d7b8f4722f61ab7746c35b07aa0681ab6a2c",
+    "package_sha256": "3ccd125907d8286199fd18b33443d907d92311e4da8a1a9faff41347d00210cb",
+    "observed_package_sha256": "3ccd125907d8286199fd18b33443d907d92311e4da8a1a9faff41347d00210cb",
+    "spark_version": "3.5.10",
+    "hadoop_client_version": "3.3.4",
+    "hdfs_server_image_ref": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
+    "identity_method": "host wrapper pins image by content ID; build records revision and package bytes"
+  },
+  "report_sha256": {
+    "part-00000-7dd9c401-82b6-4993-92cc-5dbdd1018829-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+  },
+  "canonical_report_sha256": {
+    "part-00000-7dd9c401-82b6-4993-92cc-5dbdd1018829-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+  },
+  "verification_attempt_id": "0d23a09d4b3b489bb6822aad4849d33c",
+  "started_at": "2026-12-22T03:24:06.488400+00:00",
+  "completed_at": "2026-12-22T03:24:39.014829+00:00"
+}
+
+$ ./project.sh --project bda501-test-1797909097038363265 down
+ Container bda501-test-1797909097038363265-mysql-1  Stopping
+ Container bda501-test-1797909097038363265-datanode-1  Stopping
+ Container bda501-test-1797909097038363265-mongo-1  Stopping
+ Container bda501-test-1797909097038363265-datanode-1  Stopped
+ Container bda501-test-1797909097038363265-datanode-1  Removing
+ Container bda501-test-1797909097038363265-datanode-1  Removed
+ Container bda501-test-1797909097038363265-namenode-1  Stopping
+ Container bda501-test-1797909097038363265-mongo-1  Stopped
+ Container bda501-test-1797909097038363265-mongo-1  Removing
+ Container bda501-test-1797909097038363265-mongo-1  Removed
+ Container bda501-test-1797909097038363265-namenode-1  Stopped
+ Container bda501-test-1797909097038363265-namenode-1  Removing
+ Container bda501-test-1797909097038363265-namenode-1  Removed
+ Container bda501-test-1797909097038363265-hdfs-init-1  Stopping
+ Container bda501-test-1797909097038363265-hdfs-init-1  Stopped
+ Container bda501-test-1797909097038363265-hdfs-init-1  Removing
+ Container bda501-test-1797909097038363265-hdfs-init-1  Removed
+ Container bda501-test-1797909097038363265-mysql-1  Stopped
+ Container bda501-test-1797909097038363265-mysql-1  Removing
+ Container bda501-test-1797909097038363265-mysql-1  Removed
+ Network bda501-test-1797909097038363265_project-net  Removing
+ Network bda501-test-1797909097038363265_default  Removing
+ Network bda501-test-1797909097038363265_project-net  Removed
+ Network bda501-test-1797909097038363265_default  Removed

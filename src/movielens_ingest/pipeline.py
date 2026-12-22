@@ -19,6 +19,7 @@ from movielens_ingest.sources import (
     read_ratings,
     read_ready_metadata,
 )
+from movielens_ingest.storage import HdfsPathExistsError, HdfsStorage
 
 
 class PipelineError(RuntimeError):
@@ -72,9 +73,10 @@ def _failure_message(exc: Exception) -> str:
     return f"ingestion failed ({type(exc).__name__})"
 
 
-def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
+def run_pipeline(config: RunConfig, spark=None, storage=None) -> dict[str, Any]:
     """Reserve a run, validate shared source readiness, and persist verified snapshots."""
     validate_run_id(config.run_id)
+    hdfs_run_uri = config.hdfs_run_uri
     config.output_root.mkdir(parents=True, exist_ok=True)
     try:
         config.run_dir.mkdir(mode=0o750, exist_ok=False)
@@ -85,6 +87,7 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
     state: dict[str, Any] = {
         "run_id": config.run_id,
         "dataset": config.dataset,
+        "hdfs_run_uri": hdfs_run_uri,
         "status": "running",
         "started_at_utc": started_at,
     }
@@ -92,7 +95,25 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
     owns_spark = spark is None
     cached_frames = []
     spark_shutdown_attempted = False
+    active_stage = "initialize"
+    active_path = str(config.run_dir)
     try:
+        _write_json(config.run_dir / "state.json", state)
+        if spark_session is None:
+            active_stage, active_path = "start_spark", "Spark local[2]"
+            state.update(stage=active_stage, path=active_path)
+            _write_json(config.run_dir / "state.json", state)
+            spark_session = _new_spark_session()
+        if storage is None:
+            storage = HdfsStorage(spark_session)
+
+        active_stage, active_path = "reserve_hdfs", hdfs_run_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        storage.reserve_run(hdfs_run_uri)
+
+        active_stage, active_path = "read_source_metadata", "mysql.movies + mongodb.ratings"
+        state.update(stage=active_stage, path=active_path)
         _write_json(config.run_dir / "state.json", state)
         metadata_before = read_ready_metadata(config)
         if metadata_before["dataset"] != config.dataset:
@@ -104,13 +125,17 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         )
         _write_json(config.run_dir / "state.json", state)
 
-        if spark_session is None:
-            spark_session = _new_spark_session()
+        active_stage, active_path = "read_db_sources", "mysql.movies + mongodb.ratings"
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
         movies_source = read_movies(spark_session, config)
         ratings_source = read_ratings(spark_session, config)
         movies_source.persist()
         ratings_source.persist()
         cached_frames.extend((movies_source, ratings_source))
+        active_stage, active_path = "validate_db_sources", "mysql.movies + mongodb.ratings"
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
         source_counts = validate_sources(
             movies_source,
             ratings_source,
@@ -118,15 +143,31 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             expected_ratings=metadata_before["ratings_rows"],
         )
 
-        input_dir = config.run_dir / "raw"
-        input_dir.mkdir(mode=0o750)
-        movies_path = input_dir / "movies"
-        ratings_path = input_dir / "ratings"
-        movies_source.write.mode("errorifexists").parquet(str(movies_path))
-        ratings_source.write.mode("errorifexists").parquet(str(ratings_path))
+        movies_path = f"{hdfs_run_uri}/raw/movies"
+        ratings_path = f"{hdfs_run_uri}/raw/ratings"
+        active_stage, active_path = "write_movies_snapshot", movies_path
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        storage.write_parquet(movies_source, movies_path)
+        active_stage, active_path = "write_ratings_snapshot", ratings_path
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        storage.write_parquet(ratings_source, ratings_path)
 
-        movies_snapshot = spark_session.read.schema(MOVIE_SCHEMA).parquet(str(movies_path))
-        ratings_snapshot = spark_session.read.schema(RATING_SCHEMA).parquet(str(ratings_path))
+        active_stage, active_path = "read_movies_snapshot", movies_path
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        movies_snapshot = storage.read_parquet(movies_path, MOVIE_SCHEMA).persist()
+        cached_frames.append(movies_snapshot)
+        active_stage, active_path = "read_ratings_snapshot", ratings_path
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        ratings_snapshot = storage.read_parquet(ratings_path, RATING_SCHEMA).persist()
+        cached_frames.append(ratings_snapshot)
+
+        active_stage, active_path = "validate_snapshots", hdfs_run_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
         snapshot_counts = validate_sources(
             movies_snapshot,
             ratings_snapshot,
@@ -139,31 +180,78 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         metadata_after = read_ready_metadata(config)
         assert_source_unchanged(metadata_before, metadata_after)
 
-        from movielens_ingest.transforms import build_report, audit_report, write_report
+        from movielens_ingest.transforms import build_report, audit_report
         from movielens_ingest.verifier import read_report, verify_rows
+        import hashlib
+        import tempfile
         import platform
         import pyspark
         from movielens_ingest.provenance import runtime_provenance
+        active_stage, active_path = "transform_hdfs_snapshots", hdfs_run_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
         report = build_report(movies_snapshot, ratings_snapshot)
-        report_audit = audit_report(report, movies_snapshot, ratings_snapshot)
+        report_uri = f"{hdfs_run_uri}/report/movies"
+        active_stage, active_path = "write_hdfs_report", report_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        storage.write_report(report, report_uri)
+
+        active_stage, active_path = "read_hdfs_report", report_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        report_readback = storage.read_report(report_uri).persist()
+        cached_frames.append(report_readback)
+
+        active_stage, active_path = "verify_hdfs_report", report_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        report_audit = audit_report(report_readback, movies_snapshot, ratings_snapshot)
+        source_movie_rows = [tuple(row) for row in movies_snapshot.collect()]
+        source_rating_rows = [tuple(row) for row in ratings_snapshot.collect()]
+        canonical_report_rows = [row.asDict(recursive=True) for row in report_readback.collect()]
+        independent = verify_rows(source_movie_rows, source_rating_rows, canonical_report_rows)
+
         report_path = config.run_dir / "report/movies"
-        (config.run_dir / "report").mkdir()
-        write_report(report, report_path)
-        independent = verify_rows(
-            [tuple(r) for r in movies_snapshot.collect()],
-            [tuple(r) for r in ratings_snapshot.collect()],
-            read_report(sorted(report_path.glob("part-*.csv"))),
-        )
+        active_stage, active_path = "export_hdfs_report", report_uri
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        exported_report = storage.copy_report_to_local(report_uri, report_path)
+
+        active_stage, active_path = "verify_local_report_export", str(report_path)
+        state.update(stage=active_stage, path=active_path)
+        _write_json(config.run_dir / "state.json", state)
+        local_report_rows = read_report([exported_report])
+        local_independent = verify_rows(source_movie_rows, source_rating_rows, local_report_rows)
+        if local_independent != independent:
+            raise PipelineError("local report export values differ from canonical HDFS report")
+        report_hashes = {
+            exported_report.name: hashlib.sha256(exported_report.read_bytes()).hexdigest()
+        }
+        with tempfile.TemporaryDirectory(prefix=".canonical-report-", dir=config.run_dir) as temp_dir:
+            canonical_copy = storage.copy_report_to_local(
+                report_uri, Path(temp_dir) / "canonical"
+            )
+            canonical_report_hashes = {
+                canonical_copy.name: hashlib.sha256(canonical_copy.read_bytes()).hexdigest()
+            }
+        if canonical_report_hashes != report_hashes:
+            raise PipelineError("local report export bytes differ from canonical HDFS report")
         assert_source_unchanged(metadata_before, read_ready_metadata(config))
         completed_at = _now()
         metrics = {
             "status": "success", "run_id": config.run_id, "dataset": config.dataset,
             "source_manifest_id": metadata_before["source_manifest_id"],
+            "hdfs_run_uri": hdfs_run_uri,
+            "snapshots": {"movies": movies_path, "ratings": ratings_path},
+            "report_uri": report_uri,
+            "report_sha256": report_hashes,
+            "canonical_report_sha256": canonical_report_hashes,
             "started_at_utc": started_at, "completed_at_utc": completed_at,
             "runtime": {"python": platform.python_version(), "spark": pyspark.__version__,
                         "java": spark_session.sparkContext._jvm.java.lang.System.getProperty("java.version"), "provenance": runtime_provenance()},
             **snapshot_counts, **report_audit,
-            "checks": {"source_contract": "passed", "metadata_stable": "passed", "report_invariants": "passed", "independent_snapshot_report_values": "passed"},
+            "checks": {"source_contract": "passed", "metadata_stable": "passed", "hdfs_run_reserved": "passed", "hdfs_snapshots_read_back": "passed", "report_written_to_hdfs": "passed", "hdfs_report_read_back": "passed", "report_invariants": "passed", "independent_hdfs_report_values": "passed", "local_report_export_values": "passed", "report_export_sha256": "passed"},
         }
         _write_json(config.run_dir / "report/schema.json", {
             "columns": ["movie_id", "title", "rating_count", "avg_rating"],
@@ -171,7 +259,9 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             "format": "UTF-8 CSV with header; empty avg means NULL; RFC-style quoting",
         })
         _write_json(config.run_dir / "audit.json", independent)
-        snapshots = {"movies": str(movies_path), "ratings": str(ratings_path)}
+        snapshots = {"movies": movies_path, "ratings": ratings_path}
+        state.pop("stage", None)
+        state.pop("path", None)
         state.update(
             status="success",
             completed_at_utc=completed_at,
@@ -180,6 +270,8 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             distinct_users=snapshot_counts["distinct_users"],
             unrated_movies=snapshot_counts["unrated_movies"],
             snapshots={"movies": "raw/movies", "ratings": "raw/ratings"},
+            report_uri=report_uri,
+            report_export="report/movies",
         )
         # Shutdown is part of the owned run and must finish before success publication.
         if owns_spark:
@@ -203,6 +295,8 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             "distinct_users": snapshot_counts["distinct_users"],
             "unrated_movies": snapshot_counts["unrated_movies"],
             "snapshots": snapshots,
+            "report_uri": report_uri,
+            "report_export": "report/movies",
         }
     except Exception as exc:
         # Also covers a fault after an atomic metrics replace, before its caller returns.
@@ -210,10 +304,15 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
         (config.run_dir / "metrics.json.tmp").unlink(missing_ok=True)
         failed_at = _now()
         message = _failure_message(exc)
-        state.update(status="failed", failed_at_utc=failed_at)
+        state.update(
+            status="failed", failed_at_utc=failed_at,
+            failed_stage=active_stage, failed_path=active_path,
+        )
         failure = {
             "run_id": config.run_id,
             "failed_at_utc": failed_at,
+            "stage": active_stage,
+            "path": active_path,
             "error_type": type(exc).__name__,
             "message": message,
         }
@@ -222,6 +321,10 @@ def run_pipeline(config: RunConfig, spark=None) -> dict[str, Any]:
             _write_json(config.run_dir / "state.json", state)
         except OSError:
             pass
+        if isinstance(exc, HdfsPathExistsError):
+            raise RunAlreadyExistsError(
+                f"run ID {config.run_id!r} already has an HDFS output path"
+            ) from exc
         if isinstance(exc, (PipelineError, ConfigurationError)):
             raise
         raise PipelineError(message) from None

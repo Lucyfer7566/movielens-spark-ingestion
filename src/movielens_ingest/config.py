@@ -6,6 +6,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
@@ -38,6 +39,31 @@ def _port(environ: Mapping[str, str], name: str, default: str) -> int:
     return value
 
 
+def _hdfs_base_uri(environ: Mapping[str, str]) -> str:
+    raw = _required(environ, "HDFS_BASE_URI")
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise ConfigurationError("HDFS_BASE_URI must be a valid HDFS URI") from exc
+    if (
+        raw != raw.strip()
+        or any(character.isspace() for character in raw)
+        or parsed.scheme != "hdfs"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+        or port == 0
+        or parsed.path.rstrip("/") != "/bda501"
+    ):
+        raise ConfigurationError(
+            "HDFS_BASE_URI must be hdfs://host[:port]/bda501 without credentials or query"
+        )
+    return urlunsplit(("hdfs", parsed.netloc, "/bda501", "", ""))
+
+
 @dataclass(frozen=True)
 class RunConfig:
     dataset: str
@@ -53,10 +79,19 @@ class RunConfig:
     mongo_database: str = ""
     mongo_user: str = ""
     mongo_password: str = field(default="", repr=False)
+    hdfs_base_uri: str = ""
 
     @property
     def run_dir(self) -> Path:
         return self.output_root / self.run_id
+
+    @property
+    def hdfs_run_uri(self) -> str:
+        if not self.hdfs_base_uri:
+            raise ConfigurationError("HDFS_BASE_URI is not configured")
+        if self.dataset not in {"fixture", "movielens"}:
+            raise ConfigurationError("dataset must be 'fixture' or 'movielens'")
+        return f"{self.hdfs_base_uri}/{self.dataset}/runs/{validate_run_id(self.run_id)}"
 
     @classmethod
     def from_env(
@@ -84,4 +119,5 @@ class RunConfig:
             mongo_database=_required(env, "MONGO_DATABASE"),
             mongo_user=_required(env, "MONGO_READ_USER"),
             mongo_password=_required(env, "MONGO_READ_PASSWORD"),
+            hdfs_base_uri=_hdfs_base_uri(env),
         )
