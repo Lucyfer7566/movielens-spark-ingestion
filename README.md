@@ -10,7 +10,7 @@
 flowchart LR
   CSV[MovieLens CSV] -->|seed một lần| MYSQL[MySQL: movies]
   CSV -->|seed một lần| MONGO[MongoDB: ratings]
-  MYSQL -->|read-only connector| SPARK[Spark local[2]]
+  MYSQL -->|read-only connector| SPARK["Spark local[2]"]
   MONGO -->|read-only connector| SPARK
   SPARK -->|ghi snapshot Parquet| RAW[HDFS: raw/movies + raw/ratings]
   RAW -->|đọc lại trước transform| SPARK
@@ -19,7 +19,7 @@ flowchart LR
   CSV --> VERIFY
   MYSQL --> VERIFY
   MONGO --> VERIFY
-  REPORT -->|export byte-match| HOST[outputs/<run-id>/]
+  REPORT -->|export byte-match| HOST["outputs/<run-id>/"]
 ```
 
 CSV được dùng để tải/seed dữ liệu và làm đầu vào kiểm toán cho verifier. Spark ingest đọc MySQL/MongoDB; nó không đọc CSV thay cho database. HDFS chạy trong mạng Compose riêng, không dùng Hadoop/HDFS host.
