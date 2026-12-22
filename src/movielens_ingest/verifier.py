@@ -76,7 +76,7 @@ def verify_report(movies_path,ratings_path,report_paths):
         ratings=[(int(r["userId"]),int(r["movieId"]),float(r["rating"])) for r in csv.DictReader(f)]
     return verify_rows(movies,ratings,read_report(report_paths))
 
-def verify_run(config, movies_path, ratings_path):
+def verify_run(config, movies_path, ratings_path, storage=None):
     """Invalidate the previous attempt before checking anything; publish pass last."""
     from movielens_ingest.pipeline import _write_json
     path = config.run_dir / "verification.json"
@@ -85,7 +85,7 @@ def verify_run(config, movies_path, ratings_path):
     try:
         path.unlink(missing_ok=True)
         _write_json(path, {**lifecycle, "status": "running"})
-        result = _verify_run(config, movies_path, ratings_path)
+        result = _verify_run(config, movies_path, ratings_path, storage=storage)
         result.update(lifecycle, completed_at=datetime.now(timezone.utc).isoformat())
         _write_json(path, result)
         return result
@@ -109,72 +109,219 @@ def _validate_raw_rows(rows, kind):
                      and type(row[2]) in (int, float) and math.isfinite(row[2]))
         if not valid: raise VerificationError("invalid raw row types")
 
-def _verify_run(config, movies_path, ratings_path):
+def _open_verifier_spark():
+    from pyspark import SparkContext
     from movielens_ingest.pipeline import _new_spark_session
+
+    has_active_context = SparkContext._active_spark_context is not None
+    try:
+        session = _new_spark_session()
+    except BaseException:
+        active_context = SparkContext._active_spark_context
+        if not has_active_context and active_context is not None:
+            active_context.stop()
+        raise
+    return session, not has_active_context
+
+
+def _open_verifier_runtime(storage=None, storage_factory=None):
+    """Open Spark and storage together, releasing owned Spark on constructor failure."""
+    from movielens_ingest.storage import HdfsStorage
+
+    factory = storage_factory or HdfsStorage
+    session, owns_session = _open_verifier_spark()
+    try:
+        return session, storage or factory(session), owns_session
+    except BaseException:
+        if owns_session:
+            session.stop()
+        raise
+
+
+def _verify_run(config, movies_path, ratings_path, storage=None):
     from movielens_ingest.provenance import runtime_provenance
     from movielens_ingest.sources import read_ready_metadata, MOVIE_SCHEMA, RATING_SCHEMA
+    from movielens_ingest.storage import HdfsStorage
+    from movielens_ingest.transforms import REPORT_SCHEMA
     import mysql.connector
     from pymongo import MongoClient
-    run=config.run_dir
-    metrics=json.loads((run/"metrics.json").read_text())
-    if metrics["status"]!="success": raise VerificationError("run is not successful")
-    before=read_ready_metadata(config)
-    if metrics["source_manifest_id"]!=before["source_manifest_id"]: raise VerificationError("source ID differs from run")
-    report_paths=sorted((run/"report/movies").glob("part-*.csv"))
-    report_hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in report_paths}
-    result=verify_report(movies_path,ratings_path,report_paths)
-    with Path(movies_path).open(encoding="utf-8-sig",newline="") as f:
-        expected_movies=sorted((int(r["movieId"]),r["title"]) for r in csv.DictReader(f))
-    with Path(ratings_path).open(encoding="utf-8-sig",newline="") as f:
-        expected_ratings=sorted((int(r["userId"]),int(r["movieId"]),float(r["rating"])) for r in csv.DictReader(f))
-    s=_new_spark_session()
+    import tempfile
+
+    run = config.run_dir
+    metrics = json.loads((run / "metrics.json").read_text())
+    if metrics.get("status") != "success":
+        raise VerificationError("run is not successful")
+    if metrics.get("hdfs_run_uri") != config.hdfs_run_uri:
+        raise VerificationError("HDFS run URI differs from run metadata")
+    expected_snapshots = {
+        "movies": f"{config.hdfs_run_uri}/raw/movies",
+        "ratings": f"{config.hdfs_run_uri}/raw/ratings",
+    }
+    if metrics.get("snapshots") != expected_snapshots:
+        raise VerificationError("HDFS snapshot paths differ from the run contract")
+    report_uri = f"{config.hdfs_run_uri}/report/movies"
+    if metrics.get("report_uri") != report_uri:
+        raise VerificationError("canonical HDFS report path differs from the run contract")
+
+    before = read_ready_metadata(config)
+    if metrics.get("source_manifest_id") != before["source_manifest_id"]:
+        raise VerificationError("source ID differs from run")
+
+    export_paths = sorted((run / "report/movies").glob("part-*.csv"))
+    if len(export_paths) != 1:
+        raise VerificationError("local report export must contain exactly one CSV part")
+    export_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in export_paths}
+    if metrics.get("report_sha256") != export_hashes:
+        raise VerificationError("local report export hash differs from run metadata")
+    export_rows = read_report(export_paths)
+
+    with Path(movies_path).open(encoding="utf-8-sig", newline="") as f:
+        expected_movies = sorted((int(r["movieId"]), r["title"]) for r in csv.DictReader(f))
+    with Path(ratings_path).open(encoding="utf-8-sig", newline="") as f:
+        expected_ratings = sorted(
+            (int(r["userId"]), int(r["movieId"]), float(r["rating"]))
+            for r in csv.DictReader(f)
+        )
+
+    spark = None
+    owns_spark = False
+    canonical_hashes: dict[str, str] = {}
     try:
-        movies_frame=s.read.parquet(str(run/"raw/movies"))
-        ratings_frame=s.read.parquet(str(run/"raw/ratings"))
+        spark, hdfs_storage, owns_spark = _open_verifier_runtime(storage)
+        movies_frame = hdfs_storage.read_parquet(expected_snapshots["movies"])
+        ratings_frame = hdfs_storage.read_parquet(expected_snapshots["ratings"])
         for frame, schema in ((movies_frame, MOVIE_SCHEMA), (ratings_frame, RATING_SCHEMA)):
             if [(f.name, f.dataType) for f in frame.schema] != [(f.name, f.dataType) for f in schema]:
                 raise VerificationError("invalid raw Parquet schema")
-        actual_movies=[tuple(r) for r in movies_frame.collect()]
-        actual_ratings=[tuple(r) for r in ratings_frame.collect()]
-        _validate_raw_rows(actual_movies, "movies"); _validate_raw_rows(actual_ratings, "ratings")
-        actual_movies.sort(); actual_ratings.sort()
-        if actual_movies!=expected_movies or actual_ratings!=expected_ratings: raise VerificationError("CSV/Parquet full-value comparison failed")
-    finally: s.stop()
-    c=mysql.connector.connect(host=config.mysql_host,port=config.mysql_port,database=config.mysql_database,user=config.mysql_user,password=config.mysql_password,connection_timeout=15)
-    client=None
-    versions={}
-    try:
-        client=MongoClient(host=config.mongo_host,port=config.mongo_port,username=config.mongo_user,password=config.mongo_password,authSource=config.mongo_database,serverSelectionTimeoutMS=15000)
-        mysql_version=getattr(c, "server_info", None)
-        if not isinstance(mysql_version, str):
-            get_version=getattr(c, "get_server_info", None)
-            mysql_version=get_version() if callable(get_version) else None
-        if isinstance(mysql_version, str) and mysql_version: versions["mysql"]=mysql_version
-        get_info=getattr(client, "server_info", None)
-        if callable(get_info):
-            mongo_info=get_info()
-            if isinstance(mongo_info, dict) and isinstance(mongo_info.get("version"), str):
-                versions["mongodb"]=mongo_info["version"]
-        q=c.cursor(); q.execute("SELECT movie_id,title FROM movies ORDER BY movie_id")
-        actual_movies=q.fetchall()
+        actual_movies = [tuple(r) for r in movies_frame.collect()]
+        actual_ratings = [tuple(r) for r in ratings_frame.collect()]
         _validate_raw_rows(actual_movies, "movies")
-        if actual_movies!=expected_movies: raise VerificationError("CSV/MySQL full-value comparison failed")
-        actual=[(r["user_id"],r["movie_id"],r["rating"]) for r in client[config.mongo_database].ratings.find({}, {"_id":0})]
-        _validate_raw_rows(actual, "ratings")
-        actual.sort()
-        if actual!=expected_ratings: raise VerificationError("CSV/Mongo full-value comparison failed")
+        _validate_raw_rows(actual_ratings, "ratings")
+        actual_movies.sort()
+        actual_ratings.sort()
+        if actual_movies != expected_movies or actual_ratings != expected_ratings:
+            raise VerificationError("CSV/HDFS Parquet full-value comparison failed")
+
+        try:
+            canonical_frame = hdfs_storage.read_report(report_uri)
+        except Exception as exc:
+            raise VerificationError("canonical HDFS report is missing, partial, or unreadable") from exc
+        if [(f.name, f.dataType) for f in canonical_frame.schema] != [
+            (f.name, f.dataType) for f in REPORT_SCHEMA
+        ]:
+            raise VerificationError("invalid canonical HDFS report schema")
+        canonical_rows = [row.asDict(recursive=True) for row in canonical_frame.collect()]
+        canonical_result = verify_rows(expected_movies, expected_ratings, canonical_rows)
+        export_result = verify_rows(expected_movies, expected_ratings, export_rows)
+        if canonical_result != export_result:
+            raise VerificationError("local report export values differ from canonical HDFS report")
+
+        # Copy the HDFS part independently and compare its bytes with the convenience export.
+        with tempfile.TemporaryDirectory(prefix=".verify-report-", dir=run) as temp_dir:
+            try:
+                canonical_copy = hdfs_storage.copy_report_to_local(
+                    report_uri, Path(temp_dir) / "canonical"
+                )
+            except Exception as exc:
+                raise VerificationError("canonical HDFS report could not be hashed") from exc
+            canonical_hashes = {
+                canonical_copy.name: hashlib.sha256(canonical_copy.read_bytes()).hexdigest()
+            }
+        if canonical_hashes != export_hashes:
+            raise VerificationError("local report export bytes differ from canonical HDFS report")
+        if metrics.get("canonical_report_sha256") != canonical_hashes:
+            raise VerificationError("canonical HDFS report hash differs from run metadata")
+
+        result = canonical_result
     finally:
-        try: c.close()
+        if owns_spark and spark is not None:
+            spark.stop()
+
+    connection = mysql.connector.connect(
+        host=config.mysql_host, port=config.mysql_port, database=config.mysql_database,
+        user=config.mysql_user, password=config.mysql_password, connection_timeout=15,
+    )
+    client = None
+    versions = {}
+    try:
+        client = MongoClient(
+            host=config.mongo_host, port=config.mongo_port, username=config.mongo_user,
+            password=config.mongo_password, authSource=config.mongo_database,
+            serverSelectionTimeoutMS=15000,
+        )
+        mysql_version = getattr(connection, "server_info", None)
+        if not isinstance(mysql_version, str):
+            get_version = getattr(connection, "get_server_info", None)
+            mysql_version = get_version() if callable(get_version) else None
+        if isinstance(mysql_version, str) and mysql_version:
+            versions["mysql"] = mysql_version
+        get_info = getattr(client, "server_info", None)
+        if callable(get_info):
+            mongo_info = get_info()
+            if isinstance(mongo_info, dict) and isinstance(mongo_info.get("version"), str):
+                versions["mongodb"] = mongo_info["version"]
+        cursor = connection.cursor()
+        cursor.execute("SELECT movie_id,title FROM movies ORDER BY movie_id")
+        actual_movies = cursor.fetchall()
+        _validate_raw_rows(actual_movies, "movies")
+        if actual_movies != expected_movies:
+            raise VerificationError("CSV/MySQL full-value comparison failed")
+        actual_ratings = [
+            (r["user_id"], r["movie_id"], r["rating"])
+            for r in client[config.mongo_database].ratings.find({}, {"_id": 0})
+        ]
+        _validate_raw_rows(actual_ratings, "ratings")
+        actual_ratings.sort()
+        if actual_ratings != expected_ratings:
+            raise VerificationError("CSV/Mongo full-value comparison failed")
+    finally:
+        try:
+            connection.close()
         finally:
-            if client is not None: client.close()
-    if read_ready_metadata(config)!=before: raise VerificationError("source changed during verification")
-    current_hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
-                    for p in sorted((run/"report/movies").glob("part-*.csv"))}
-    if current_hashes != report_hashes: raise VerificationError("report changed during verification")
-    result.update(run_id=config.run_id,source_manifest_id=before["source_manifest_id"],raw_comparison="all CSV–DB–Parquet values",rating_key_samples=[list(r) for r in expected_ratings[:10]])
-    result["database_versions"]=versions
-    result["runtime_provenance"]=runtime_provenance()
-    result["report_sha256"]=report_hashes
+            if client is not None:
+                client.close()
+
+    if read_ready_metadata(config) != before:
+        raise VerificationError("source changed during verification")
+    current_export_hashes = {
+        p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted((run / "report/movies").glob("part-*.csv"))
+    }
+    if current_export_hashes != export_hashes:
+        raise VerificationError("report changed during verification")
+
+    # Re-read the HDFS part after the DB check to ensure it stayed immutable.
+    spark = None
+    final_owns_spark = False
+    try:
+        spark, hdfs_storage, final_owns_spark = _open_verifier_runtime(storage)
+        with tempfile.TemporaryDirectory(prefix=".verify-report-final-", dir=run) as temp_dir:
+            try:
+                final_copy = hdfs_storage.copy_report_to_local(
+                    report_uri, Path(temp_dir) / "canonical"
+                )
+            except Exception as exc:
+                raise VerificationError("canonical HDFS report changed or became unreadable") from exc
+            final_hashes = {
+                final_copy.name: hashlib.sha256(final_copy.read_bytes()).hexdigest()
+            }
+        if final_hashes != canonical_hashes:
+            raise VerificationError("canonical HDFS report changed during verification")
+    finally:
+        if final_owns_spark and spark is not None:
+            spark.stop()
+
+    result.update(
+        run_id=config.run_id,
+        source_manifest_id=before["source_manifest_id"],
+        raw_comparison="all CSV–MySQL–MongoDB–HDFS Parquet values",
+        canonical_report_uri=report_uri,
+        rating_key_samples=[list(r) for r in expected_ratings[:10]],
+    )
+    result["database_versions"] = versions
+    result["runtime_provenance"] = runtime_provenance()
+    result["report_sha256"] = export_hashes
+    result["canonical_report_sha256"] = canonical_hashes
     return result
 
 def main(argv=None):

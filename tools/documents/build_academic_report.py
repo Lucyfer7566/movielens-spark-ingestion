@@ -15,6 +15,20 @@ OUT=ROOT/'docs/report'
 def load(path):return json.loads((ROOT/path).read_text(encoding='utf-8'))
 def number(n,digits=0):
     text=f'{n:,.{digits}f}';return text.replace(',','X').replace('.',',').replace('X','.')
+def hdfs_template_values(metrics):
+    provenance=metrics.get('runtime',{}).get('provenance',{})
+    run_uri=metrics.get('hdfs_run_uri')
+    server_image=provenance.get('hdfs_server_image_ref')
+    client_version=provenance.get('hadoop_client_version')
+    server_version_match=re.search(r':([^/:@]+)@sha256:[0-9a-f]{64}$',server_image) if isinstance(server_image,str) else None
+    if (not isinstance(run_uri,str) or not run_uri.startswith('hdfs://namenode:9000/bda501/')
+        or not isinstance(server_image,str) or not re.fullmatch(r'.+@sha256:[0-9a-f]{64}',server_image)
+        or server_version_match is None or not isinstance(client_version,str) or not client_version):
+        raise ValueError('HDFS run provenance is incomplete')
+    base_uri='hdfs://namenode:9000/bda501/'
+    run_relative=run_uri[len(base_uri):].rstrip('/')+'/'
+    server_tag=server_image.split('@',1)[0]
+    return {'hdfs_run_uri':run_uri,'hdfs_base_uri':base_uri,'hdfs_run_relative':run_relative,'hdfs_server_image':server_image,'hdfs_server_tag':server_tag,'hdfs_server_version':server_version_match.group(1),'hadoop_client_version':client_version}
 def font(run,size=13,bold=None,italic=None):
     run.font.name='Tinos';run.font.size=Pt(size)
     if bold is not None:run.bold=bold
@@ -57,6 +71,7 @@ def build():
     values={k:number(analysis[k]) for k in ['movies_rows','ratings_rows','distinct_users','rated_movies','unrated_movies']}
     values.update(accepted_run_id=accepted['accepted_run_id'],repeat_run_id=accepted['repeat_run_id'],logic_commit=accepted['code_commit'][:12],coverage_percent=number(analysis['coverage_percent'],3),median_count=number(profile['median']),mean_count=number(profile['mean'],2),modal_rating=number(mode['rating'],1),modal_rating_count=number(mode['count']),count_distribution=' / '.join([number(profile['mean'],2),number(profile['median']),number(profile['p90']),number(profile['max'])]),timestamp_span=analysis['rating_timestamp_min_utc'][:10]+' đến '+analysis['rating_timestamp_max_utc'][:10]+' (UTC)',cpu_model=host['cpu_model'],cpu_logical=str(host['cpu_logical']),memory_gib=number(host['mem_total_kib']/1024**2,2),architecture=host['architecture'],kernel=host['kernel'],docker_version=host['docker'],compose_version=host['compose'],unit_passed=str(tests[0]['passed']),integration_passed=str(tests[1]['passed']),e2e_passed=str(tests[2]['passed']),skipped=str(sum(t['skipped'] for t in tests)),run1_seconds=number(analysis['run_observations'][0]['elapsed_seconds'],3),run2_seconds=number(analysis['run_observations'][1]['elapsed_seconds'],3),references='\n\n'.join(citations))
     values.update(observed_movies=number(observed['movies_rows']),observed_report_rows=number(verification['checked_movies']),observed_ratings=number(observed['ratings_rows']),observed_total_ratings=number(verification['total_ratings']),observed_users=number(observed['distinct_users']),observed_unrated=number(verification['unrated_movies']),runtime_python=observed['runtime']['python'],runtime_java=observed['runtime']['java'],runtime_spark=observed['runtime']['spark'],runtime_mysql=verification['database_versions']['mysql'],runtime_mongo=verification['database_versions']['mongodb'])
+    values.update(hdfs_template_values(observed))
     values['sample_report_rows']='\n'.join(f"| {i} / {samples[i]['title']} | {samples[i]['rating_count']} | {number(samples[i]['avg_rating'],10) if samples[i]['avg_rating'] is not None else 'NULL'} |" for i in [1,2,1076])
     text=(OUT/'report-template.md').read_text(encoding='utf-8')
     for k,v in values.items():text=text.replace('{{'+k+'}}',v)

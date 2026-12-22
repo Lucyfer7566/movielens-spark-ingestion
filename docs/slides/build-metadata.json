@@ -1,5 +1,5 @@
 {
-  "accepted_run_id": "academic-03",
+  "accepted_run_id": "hdfs-accept-20261222-b",
   "report_source": "docs/report/BaoCao.md",
   "report_chapters": [
     "1. Introduction",
@@ -156,8 +156,8 @@
       "required_text": [],
       "chart_values": [
         [
-          117,
-          5,
+          165,
+          8,
           4
         ]
       ]
@@ -181,8 +181,8 @@
       "required_text": [],
       "chart_values": [
         [
-          30.306791,
-          31.373463
+          33.852386,
+          32.971892
         ]
       ]
     },

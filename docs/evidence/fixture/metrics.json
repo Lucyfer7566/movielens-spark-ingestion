@@ -1,31 +1,52 @@
 {
+  "canonical_report_sha256": {
+    "part-00000-6c373a70-3b81-4ac9-9792-de7fa7a38cba-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+  },
   "checks": {
-    "independent_snapshot_report_values": "passed",
+    "hdfs_report_read_back": "passed",
+    "hdfs_run_reserved": "passed",
+    "hdfs_snapshots_read_back": "passed",
+    "independent_hdfs_report_values": "passed",
+    "local_report_export_values": "passed",
     "metadata_stable": "passed",
+    "report_export_sha256": "passed",
     "report_invariants": "passed",
+    "report_written_to_hdfs": "passed",
     "source_contract": "passed"
   },
-  "completed_at_utc": "2026-12-21T09:40:40.650700+00:00",
+  "completed_at_utc": "2026-12-22T08:59:07.843425+00:00",
   "dataset": "fixture",
   "distinct_users": 2,
+  "hdfs_run_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797929678001506704-good",
   "movies_rows": 3,
   "ratings_rows": 3,
   "report_rows": 3,
-  "run_id": "bda501-test-1797845860649344955-good",
+  "report_sha256": {
+    "part-00000-6c373a70-3b81-4ac9-9792-de7fa7a38cba-c000.csv": "e94eb5fb5f5bfb1ccc6826b3a2361b6d6945272a6177a08353a2ebdc4bb49ff5"
+  },
+  "report_uri": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797929678001506704-good/report/movies",
+  "run_id": "bda501-test-1797929678001506704-good",
   "runtime": {
     "java": "17.0.21.1",
     "provenance": {
-      "code_revision": "efd97d457be0170fa47354006cc9d921cdb40d93",
+      "code_revision": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
+      "hadoop_client_version": "3.3.4",
+      "hdfs_server_image_ref": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
       "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
-      "image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
-      "observed_package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
-      "package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6"
+      "image_id": "sha256:13d32c076ebd1fb02edbf4c4775699bc0a9e5d699c2ac04bc5781e3c539b0584",
+      "observed_package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+      "package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+      "spark_version": "3.5.10"
     },
     "python": "3.12.16",
     "spark": "3.5.10"
   },
+  "snapshots": {
+    "movies": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797929678001506704-good/raw/movies",
+    "ratings": "hdfs://namenode:9000/bda501/fixture/runs/bda501-test-1797929678001506704-good/raw/ratings"
+  },
   "source_manifest_id": "0c418e2be7d4a49c08a171834ceb7ab0be4857da366f8c4df675bb9e40be9680",
-  "started_at_utc": "2026-12-21T09:40:16.081402+00:00",
+  "started_at_utc": "2026-12-22T08:58:41.417493+00:00",
   "status": "success",
   "total_rating_count": 3,
   "unrated_movies": 1

@@ -1,0 +1,47 @@
+[
+  {
+    "ID": "sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
+    "ContainerName": "bda501-test-1797929678001506704-datanode-1",
+    "Repository": "ghcr.io/apache/hadoop",
+    "Tag": "",
+    "Platform": "linux/amd64",
+    "Size": 748809262,
+    "LastTagTime": "2026-12-21T16:56:50.103458646Z"
+  },
+  {
+    "ID": "sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac",
+    "ContainerName": "bda501-test-1797929678001506704-mysql-1",
+    "Repository": "mysql",
+    "Tag": "",
+    "Platform": "linux/amd64",
+    "Size": 231027187,
+    "LastTagTime": "2026-12-21T05:05:05.624061575Z"
+  },
+  {
+    "ID": "sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c",
+    "ContainerName": "bda501-test-1797929678001506704-mongo-1",
+    "Repository": "mongo",
+    "Tag": "",
+    "Platform": "linux/amd64",
+    "Size": 320804767,
+    "LastTagTime": "2026-12-21T05:05:26.00547269Z"
+  },
+  {
+    "ID": "sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
+    "ContainerName": "bda501-test-1797929678001506704-hdfs-init-1",
+    "Repository": "ghcr.io/apache/hadoop",
+    "Tag": "",
+    "Platform": "linux/amd64",
+    "Size": 748809262,
+    "LastTagTime": "2026-12-21T16:56:50.103458646Z"
+  },
+  {
+    "ID": "sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
+    "ContainerName": "bda501-test-1797929678001506704-namenode-1",
+    "Repository": "ghcr.io/apache/hadoop",
+    "Tag": "",
+    "Platform": "linux/amd64",
+    "Size": 748809262,
+    "LastTagTime": "2026-12-21T16:56:50.103458646Z"
+  }
+]

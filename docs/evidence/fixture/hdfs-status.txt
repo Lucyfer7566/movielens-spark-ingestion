@@ -1,0 +1,40 @@
+Configured Capacity: 250375106560 (233.18 GB)
+Present Capacity: 184558759985 (171.88 GB)
+DFS Remaining: 184558735360 (171.88 GB)
+DFS Used: 24625 (24.05 KB)
+DFS Used%: 0.00%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups:
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (1):
+
+Name: 172.24.0.5:9866 (bda501-test-1797929678001506704-datanode-1.bda501-test-1797929678001506704_project-net)
+Hostname: datanode
+Decommission Status : Normal
+Configured Capacity: 250375106560 (233.18 GB)
+DFS Used: 24625 (24.05 KB)
+Non DFS Used: 53023457231 (49.38 GB)
+DFS Remaining: 184558735360 (171.88 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 73.71%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Tue Dec 22 08:57:23 UTC 2026
+Last Block Report: Tue Dec 22 08:57:05 UTC 2026
+Num of Blocks: 0

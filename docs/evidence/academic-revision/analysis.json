@@ -101,22 +101,22 @@
   "rating_timestamp_max_utc": "2018-09-24T14:27:30+00:00",
   "run_observations": [
     {
-      "run_id": "academic-03",
-      "elapsed_seconds": 30.306791,
-      "started_at_utc": "2026-12-21T09:41:33.299917+00:00",
-      "completed_at_utc": "2026-12-21T09:42:03.606708+00:00",
+      "run_id": "hdfs-accept-20261222-b",
+      "elapsed_seconds": 33.852386,
+      "started_at_utc": "2026-12-22T05:20:54.135374+00:00",
+      "completed_at_utc": "2026-12-22T05:21:27.987760+00:00",
       "status": "success"
     },
     {
-      "run_id": "academic-04",
-      "elapsed_seconds": 31.373463,
-      "started_at_utc": "2026-12-21T09:42:17.828018+00:00",
-      "completed_at_utc": "2026-12-21T09:42:49.201481+00:00",
+      "run_id": "hdfs-accept-20261222-c",
+      "elapsed_seconds": 32.971892,
+      "started_at_utc": "2026-12-22T05:21:59.967301+00:00",
+      "completed_at_utc": "2026-12-22T05:22:32.939193+00:00",
       "status": "success"
     }
   ],
-  "accepted_run_id": "academic-03",
-  "source_code_commit": "efd97d457be0170fa47354006cc9d921cdb40d93",
+  "accepted_run_id": "hdfs-accept-20261222-b",
+  "source_code_commit": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
   "notes": [
     "Intervals in revised runs span pipeline start through owned Spark shutdown, before terminal publication; not whole-CLI elapsed time or connector throughput.",
     "Two runs on one host do not establish reliability probabilities or performance confidence intervals.",

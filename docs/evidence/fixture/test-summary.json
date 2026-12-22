@@ -1,13 +1,13 @@
 {
-  "project": "bda501-test-1797845860649344955",
-  "fixture_run_id": "bda501-test-1797845860649344955-good",
+  "project": "bda501-test-1797929678001506704",
+  "fixture_run_id": "bda501-test-1797929678001506704-good",
   "test_results": [
     {
-      "passed": 117,
+      "passed": 165,
       "skipped": 0
     },
     {
-      "passed": 5,
+      "passed": 8,
       "skipped": 1
     },
     {
@@ -15,18 +15,62 @@
       "skipped": 0
     }
   ],
-  "database_down_tests": [
+  "negative_tests": [
     {
-      "case": "mysql stopped",
+      "case": "mysql stopped/not-ready",
       "exit_code": 2,
+      "failure_stage": "read_source_metadata",
+      "failure_type": "SourceReadError",
+      "failure_evidence": "source metadata read failed (DatabaseError)",
       "status": "passed"
     },
     {
-      "case": "mongo stopped",
+      "case": "mongo stopped/not-ready",
       "exit_code": 2,
+      "failure_stage": "read_source_metadata",
+      "failure_type": "SourceReadError",
+      "failure_evidence": "source metadata read failed (ServerSelectionTimeoutError)",
+      "status": "passed"
+    },
+    {
+      "case": "namenode stopped/not-ready",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "failure_type": "IllegalArgumentException",
+      "failure_evidence": "UnknownHostException: namenode",
+      "status": "passed"
+    },
+    {
+      "case": "datanode stopped/not-ready",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "failure_type": "Py4JJavaError",
+      "failure_evidence": "could only be written to 0 of the 1 minReplication nodes",
+      "status": "passed"
+    },
+    {
+      "case": "HDFS permission denied",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "failure_type": "Py4JJavaError",
+      "status": "passed"
+    },
+    {
+      "case": "stale HDFS run path",
+      "exit_code": 2,
+      "failure_stage": "reserve_hdfs",
+      "failure_type": "HdfsPathExistsError",
+      "failure_evidence": "already has an HDFS output path",
       "status": "passed"
     }
   ],
-  "secret_scan": "passed",
-  "namespace_volumes": "retained; containers stopped, no other volumes touched"
+  "hdfs_persistence": "sentinel survived Compose down/up; volumes retained",
+  "secret_scan": {
+    "status": "passed",
+    "repository_hygiene_status": "passed",
+    "command_output_value_check": "passed",
+    "repository_scope": "exact local .env password values and forbidden paths; not a universal secret detector"
+  },
+  "namespace_volumes": "retained; containers stopped, no other volumes touched",
+  "hdfs_image": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57"
 }

@@ -1,25 +1,36 @@
-# Release checklist — bản sửa học thuật / audit-v2
+# Release checklist — HDFS intermediate architecture
 
-Runtime logic: `efd97d457be0170fa47354006cc9d921cdb40d93`. Run chuẩn `academic-03`, lặp `academic-04`. Các `movielens-final-*` là evidence lịch sử bị thay thế sau khi phát hiện provenance mâu thuẫn; không sửa hash cũ để hợp thức hóa.
+## Trạng thái
 
-| Gate | Kết quả / bằng chứng hiện tại |
-|---|---|
-| Hai connector đọc DB thật | PASS — accepted/repeat, CSV–DB–Parquet đầy đủ giá trị |
-| Seed an toàn / partial failure | PASS — regression/integration và opt-in riêng `bda501-partial-academic-v2`, 1 passed |
-| Unit / integration / E2E | PASS — 117 / 5 / 4; 1 opt-in skip riêng trong suite |
-| Từng DB ngừng / lỗi / credentials | PASS — DB bị dừng thực, CLI exit2, secret scan; fixture/acceptance.log |
-| Repeat report | PASS — 9.742 rows, title/count exact, avg abs_tol1e-9 |
-| Runtime provenance | PASS — image content ID pin trước run; revision/fingerprint ghi lúc build và so package bytes thực |
-| Clone sạch cùng host | PASS — `bda501-repro-academic-v2`, secrets/download/volumes/output mới, cache Docker được công khai |
-| Demo | PASS — `demo-academic-02`, đã run và verify, containers dừng, volumes giữ |
-| DOCX/PDF học thuật | PASS programmatic — 10 chương, 32 trang, 6 hình, 13 bảng, 12 references; mọi cell DOCX/PDF so matrix |
-| PPTX/PDF | PASS programmatic — 20 slide light Material-inspired, 9 bảng, 4 charts editable, notes truy report |
-| Visual toàn bộ artifacts | PASS — parent đã xem toàn bộ bản cuối, sửa slide10 và paragraph tail; gate `academic-revision/visual-review.json` gắn SHA PDF |
-| Release/hygiene | Chỉ PASS sau `check_hygiene.py` và `verify_release.py`; xem JSON, không dựa bảng này |
-| Remote / merge | Người dùng đã duyệt tạo repo public và push; xác nhận remote ghi riêng tại `docs/publication.md` |
+Local release candidate trên branch `feat/movielens-ingestion`; fresh fixture acceptance, hygiene và publication scans đã đạt; independent post-fix review và release verifier còn pending; local commit còn pending. Chưa merge, push hoặc publish. Rubric/mẫu bìa chính thức chưa được cung cấp.
 
-Tên/MSSV 4 thành viên đã điền theo ảnh trong `docs/team.json`, không đưa email/ngày sinh hoặc tự bịa phân công. Giảng viên: **PGS.TS. Phan Duy Hùng**. Rubric/mẫu bìa chưa được cung cấp; không giả báo đã đáp ứng mẫu trường.
+## Gate và evidence
 
-Giới hạn: chỉ một Linux host, nguồn bất biến; không transaction/snapshot xuyên DB, benchmark so framework, streaming hoặc cluster. Verifier collect dùng cho dữ liệu nhỏ; chưa kiểm PowerPoint native trên máy thành viên khác. Pyright ngoài document venv có thể báo missing imports; imports document packages trong venv đã được thực thi thành công, không cài thêm vào Python Hermes/Hadoop để che cảnh báo.
+| Gate | Kết quả hiện có | Evidence |
+|---|---|---|
+| Hai connector đọc database thật; Spark ghi và đọc lại Parquet snapshots qua HDFS | PASS — MySQL movies, MongoDB ratings; HDFS là lớp trung gian canonical | `docs/evidence/hdfs-accept-20261222-b/`, `...-c/` |
+| Accepted run và repeat | PASS — `hdfs-accept-20261222-b`, `hdfs-accept-20261222-c`; mỗi run 9.742 phim, 100.836 ratings, 610 users, 18 phim unrated | `docs/evidence/accepted-run.json`, các thư mục run nói trên |
+| Đối chiếu report giữa hai lần chạy | PASS — mọi key/title/count/value được kiểm; hai report byte-identical, SHA-256 `b4c16b4f923981e6ccb4ed63f8110caad3cc27db141daf11337ac55cfbb78cef`; movie 1076 có count 0 và average NULL | accepted-run evidence |
+| Runtime provenance | PASS — logic commit `44102b53c760f6ba19198eda0f55eb6a747ec4a7`; Spark 3.5.10, Hadoop client 3.3.4; Hadoop server 3.4.3 image pin theo digest | run metrics/verification và fixture image evidence |
+| Fresh fixture acceptance | PASS — 165 unit, 8 integration + 1 skipped, 4 E2E; cả sáu negative case đều kiểm exit/type/stage; có cause evidence, gồm DataNode 0/1 minReplication; HDFS sentinel còn sau down/up | `docs/evidence/fixture/` |
+| Live demo | PASS — `demo-live-20261222T072024Z`, verifier đọc lại 9.742 phim và so sánh CSV–MySQL–MongoDB–HDFS Parquet | `docs/evidence/demo/` |
+| Clone sạch cùng host | PASS — namespace `bda501-repro-hdfs-20261222-01`, run `repro-01`, so 9.742 report rows; Docker build cache được tái sử dụng, volumes giữ và containers dừng | `docs/evidence/reproducibility.json`/`.log` |
+| Report DOCX/PDF | PASS theo programmatic gate — 10 chương, 32 trang, 6 hình, 13 bảng, 12 tài liệu tham khảo; bảng được so theo ma trận ô | `docs/evidence/academic-revision/documents.json` |
+| Slides PPTX/PDF | PASS theo programmatic gate — 20 slide, 9 bảng editable, 4 chart editable; notes truy được về report | cùng evidence documents |
+| Visual review | PASS — 32/32 trang report và 20/20 slide đã xem; artifact hashes được ghi trong visual-review JSON; không còn issue chưa xử lý | `docs/evidence/academic-revision/visual-review.json` |
+| README cho người dùng lần đầu | PASS — đã đối chiếu thứ tự/lệnh prerequisite→setup→build/up→download/profile/seed→run/verify→inspect→down/restart với `project.sh` và log tái lập từ clone sạch thành công; có outputs, Compose volumes, credentials, giới hạn HDFS single-node và ranh giới nguồn/dữ liệu | `README.md`, `docs/evidence/reproducibility.log` |
+| Hygiene / release gate | Pending — final verification required | `scripts/check_hygiene.py`, `scripts/check_publication.py`, `scripts/verify_release.py` |
+| Independent whole-branch review | Pending — fresh post-fix review required | `docs/evidence/review-status.json` |
 
-Hướng dẫn: README, `tools/documents/README.md`, `docs/demo/demo.md`, `docs/demo/qa.md`. Nguồn MovieLens hiện đã seed: `up` → `run --dataset movielens --run-id ID_MOI` → `verify --run-id ID_MOI` → `down`, không seed lại. Bằng chứng hiện tại và RED→GREEN nằm trong `docs/review/audit-v2.md`; review cũ được giữ đúng tính chất lịch sử.
+## Quyết định và giới hạn phạm vi
+
+- Canonical HDFS root: `hdfs://namenode:9000/bda501/movielens/runs/<run-id>/`; snapshots `raw/movies/`, `raw/ratings/`; canonical report `report/movies/`.
+- Compose HDFS là single-node cho đồ án, `dfs.replication=1`; không có HA/failover, cluster fault tolerance hay production guarantee.
+- Hai database được seed từ MovieLens CSV; CSV không thay database làm đầu vào Spark ingestion. Verifier đọc toàn bộ nguồn để đối chiếu, phù hợp dataset nhỏ.
+- Hai run accepted/repeat byte-identical là kết quả quan sát được cho manifest/runtime cụ thể, không phải benchmark hoặc đảm bảo tổng quát.
+- Reproduction chỉ xác nhận cùng Linux host; Docker layer cache được dùng lại. Chưa kiểm thử Windows/macOS hay máy thành viên khác.
+- Không có transaction/snapshot consistency xuyên MySQL, MongoDB và HDFS; giả định nguồn không đổi trong lúc run. Rubric/mẫu bìa cần đối chiếu riêng khi được cung cấp.
+
+## Sau khi tất cả gate xanh
+
+`verify_release.py` sẽ ghi `docs/evidence/release-summary.json`. Branch hiện được giữ cục bộ; merge, push hoặc publish chỉ thực hiện theo lựa chọn tích hợp rõ ràng sau khi hoàn tất review và gate.

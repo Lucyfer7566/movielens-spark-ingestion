@@ -1,19 +1,19 @@
 {
-  "accepted_run_id": "academic-03",
-  "repeat_run_id": "academic-04",
+  "accepted_run_id": "hdfs-accept-20261222-b",
+  "repeat_run_id": "hdfs-accept-20261222-c",
   "status": "passed",
   "compared_report_rows": 9742,
-  "code_commit": "efd97d457be0170fa47354006cc9d921cdb40d93",
-  "runtime_image_id": "sha256:c0eced5d5cc072f40272ffa07701bd4899313b8da69bbec2fdbee35e62ddcc06",
-  "package_sha256": "dd44c10b30df93d0eaa575cc1f9e5c77bbd051f463d32abf0c67b9a977de1da6",
+  "code_commit": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
+  "runtime_image_id": "sha256:8859c183899aac4b3e3f7378ffd83b988468a603e8307e5e8964444272447f11",
+  "package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
   "comparison": "full report logical values; title/count exact, avg abs_tol=1e-9; report bytes bound by verification",
   "tests": [
     {
-      "passed": 117,
+      "passed": 165,
       "skipped": 0
     },
     {
-      "passed": 5,
+      "passed": 8,
       "skipped": 1
     },
     {

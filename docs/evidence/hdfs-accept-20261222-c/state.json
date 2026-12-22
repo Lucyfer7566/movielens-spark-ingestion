@@ -1,0 +1,21 @@
+{
+  "completed_at_utc": "2026-12-22T05:22:32.939193+00:00",
+  "dataset": "movielens",
+  "distinct_users": 610,
+  "expected_movies_rows": 9742,
+  "expected_ratings_rows": 100836,
+  "hdfs_run_uri": "hdfs://namenode:9000/bda501/movielens/runs/hdfs-accept-20261222-c",
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "report_export": "report/movies",
+  "report_uri": "hdfs://namenode:9000/bda501/movielens/runs/hdfs-accept-20261222-c/report/movies",
+  "run_id": "hdfs-accept-20261222-c",
+  "snapshots": {
+    "movies": "raw/movies",
+    "ratings": "raw/ratings"
+  },
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "started_at_utc": "2026-12-22T05:21:59.967301+00:00",
+  "status": "success",
+  "unrated_movies": 18
+}

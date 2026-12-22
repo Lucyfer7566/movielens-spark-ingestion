@@ -7,10 +7,15 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
 from pptx.chart.data import CategoryChartData
+from build_academic_report import hdfs_template_values
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'docs/slides'
 C={'surface':'F8FAFF','card':'FFFFFF','primary':'0B57D0','container':'E8F0FE','text':'202124','muted':'5F6368','outline':'DADCE0','teal':'00796B','amber':'8A4F00','error':'B3261E'}
 def load(p):return json.loads((ROOT/p).read_text())
+PIPELINE_HEADER='BDA501  /  MYSQL + MONGODB → SPARK → HDFS'
+def hdfs_runtime_label(metrics):
+    values=hdfs_template_values(metrics)
+    return f"{values['hadoop_client_version']} / {values['hdfs_server_version']}"
 def fmt(n,d=0):return f'{n:,.{d}f}'.replace(',','X').replace('.',',').replace('X','.')
 
 def build():
@@ -38,7 +43,7 @@ def build():
         sh=s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,Inches(x),Inches(y),Inches(w),Inches(h));sh.fill.solid();sh.fill.fore_color.rgb=RGBColor.from_string(C[fill]);sh.line.fill.background();return sh
     def new(title,sections,notes,required=(),source='Nguồn: báo cáo học thuật và evidence của đồ án.'):
         s=prs.slides.add_slide(prs.slide_layouts[6]);s.background.fill.solid();s.background.fill.fore_color.rgb=RGBColor.from_string(C['surface'])
-        i=len(prs.slides);text(s,.6,.25,12,.3,'BDA501  /  MYSQL + MONGODB → SPARK',11,'primary',True)
+        i=len(prs.slides);text(s,.6,.25,12,.3,PIPELINE_HEADER,11,'primary',True)
         text(s,.6,.85,12.1,1.0,title,30 if len(title)<65 else 28,'text',True)
         text(s,.6,6.91,11.9,.36,source,10,'muted');text(s,12.55,6.91,.45,.36,f'{i:02}',11,'primary',True)
         passages=[]
@@ -121,23 +126,24 @@ def build():
         head=s.shapes.add_shape(MSO_SHAPE.ISOSCELES_TRIANGLE,Inches(cx-.07),Inches(cy-.07),Inches(.14),Inches(.14))
         head.rotation=math.degrees(angle)+90;head.fill.solid();head.fill.fore_color.rgb=RGBColor.from_string(C['primary']);head.line.fill.background()
         if label:text(s,min(x1,x2)+.02,min(y1,y2)-.30,max(abs(x2-x1),1.1),.3,label,14,'muted')
-    text(s,3.05,1.72,9.2,.35,'Mạng Compose riêng · không publish cổng DB · Spark chỉ đọc DB',17,'muted')
+    text(s,3.05,1.72,9.2,.35,'Compose network · DB read-only · HDFS single-node, project-scoped',17,'muted')
     node(.7,2.7,1.95,'CSV nguồn','movies / ratings','card')
     node(3.1,2.15,2.05,'MySQL','movies · read-only')
     node(3.1,3.8,2.05,'MongoDB','ratings · read-only')
     node(5.85,2.95,2,'Spark','local[2] · 2 connectors')
-    node(8.7,2.15,3.65,'Parquet snapshot','raw/movies · raw/ratings')
-    node(8.7,3.85,3.65,'Report CSV','Group ratings → LEFT JOIN')
+    node(8.7,2.15,3.65,'HDFS Parquet','raw/movies · raw/ratings')
+    node(8.7,3.85,3.65,'HDFS canonical report','CSV · 4 columns')
     arrow(2.65,3.0,3.1,2.72);arrow(2.65,3.5,3.1,4.35)
     arrow(5.15,2.72,5.85,3.3);arrow(5.15,4.35,5.85,3.75)
-    arrow(7.85,3.35,8.7,2.72);arrow(10.5,3.3,10.5,3.85);text(s,10.8,3.44,1.4,.3,'đọc lại',14,'muted')
-    card(s,3.1,5.45,9.25,.9,'card');text(s,3.3,5.58,8.9,.35,'Verifier độc lập: đối chiếu CSV – DB – Parquet – report',20,'primary',True)
-    text(s,3.3,6.0,8.9,.3,'Python tính expected riêng; CSV không là nguồn của Spark ingest',16,'muted')
+    arrow(7.85,3.35,8.7,2.72);arrow(8.7,3.25,7.85,3.65);text(s,9.0,3.40,1.2,.25,'read-back',13,'muted')
+    arrow(7.85,3.9,8.7,4.35);text(s,5.9,4.25,1.8,.25,'canonical write',12,'muted')
+    card(s,3.1,5.45,9.25,.9,'card');text(s,3.3,5.58,8.9,.35,'Verifier độc lập: CSV – MySQL – MongoDB – HDFS',20,'primary',True)
+    text(s,3.3,6.0,8.9,.3,'Python expected riêng · values/schema/hash · report export byte-match',16,'muted')
     arrow(1.65,3.85,3.1,5.85);arrow(10.5,5.0,10.5,5.45)
 
     # 08
     s=new('Tách module theo ranh giới có thể kiểm thử',['4.3. Module và tương tác','5.3. Kiểm hợp đồng trước và sau materialization'],'Không dựa vào indexDB thay cho validationDataFrame. Parserđượcdùngchungtrướcseed; sourceđọcIDkhôngmấtthôngtin; contractskiểmduplicate/orphan; transformkhôngI/O; pipelinequảnlýlifecycle. Các modulecóvai trò,khôngchỉdanhsáchthưviện.')
-    table(s,.7,2,11.95,4.25,['Nhóm module','Trách nhiệm','Ranh giới kiểm'],[['download / profile / seed','Chuẩn bị nguồn, ghi có kiểm soát','CSV hợp lệ trước kết nối DB'],['sources / contracts','Đọc DB và xác nhận hợp đồng','Trước cast; sau đọc/snapshot'],['transforms / pipeline','Tổng hợp, output và trạng thái','Report invariant; success cuối'],['verifier / evidence tools','Expected độc lập, ràng buộc artifact','Schema/type; report hash; provenance']],[.26,.36,.38],18)
+    table(s,.7,2,11.95,4.25,['Nhóm module','Trách nhiệm','Ranh giới kiểm'],[['download / profile / seed','Chuẩn bị nguồn, ghi có kiểm soát','CSV hợp lệ trước kết nối DB'],['sources / contracts','Đọc DB và xác nhận hợp đồng','Trước cast; sau đọc/snapshot'],['storage / pipeline','HDFS reservation, snapshot read-back, report lifecycle','HDFS URI; failure không success'],['transforms / verifier','Tổng hợp và expected độc lập','Report values/hash/provenance']],[.26,.36,.38],18)
     # 09
     s=new('Group trước, LEFT JOIN sau; NULL không phải 0',['5.1. Mô hình xử lý và công thức','2.3. Mô hình quan hệ, aggregation và LEFT JOIN'],'Vớimỗiphim,cđếmrating,s cộngrating,avg=s/c khic>0. Group trước giúpbảngratingsummarycónhiềunhất1dòng/mỗimovie_id; LEFTJOINgiữM. Invariantscầnnhưngkhôngđủ,nênsoexpectedđộclậptừngdòng.',source='Nguồn: công thức báo cáo §5.1; NULL/JOIN semantics [6][7].')
     card(s,.7,2.05,5.25,3.95,'container');text(s,.95,2.4,4.7,.9,'cₘ = số rating của phim m',24,'primary',True);text(s,.95,3.5,4.7,1.4,'μₘ = tổng điểm / cₘ khi cₘ > 0\nμₘ = NULL khi cₘ = 0',23);text(s,.95,5.35,4.7,.5,'Σ cₘ = |R|  và  |O| = |M|',21,'primary')
@@ -148,7 +154,7 @@ def build():
     text(s,1.0,6.3,11.4,.4,'Nguồn phải bất biến · Marker ready không tạo giao dịch xuyên DB',18,'muted')
     # 11
     s=new('Thiết lập thực nghiệm và giới hạn phép đo',['6.1. Phần cứng, phần mềm và cấu hình','6.3. Evaluation Metrics và điều kiện tái lập'],'ĐọcphầncứnghosthiệntạikhôngphảiđoRAMpeakrunquákhứ. Spark2threadslocal,DBnetworkprivate; pinsphầnmềmđượcevidenceghinhận. Tínhlặplạiđượckiểmtrêncùnghost,cócacheDocker;khôngtuyênbốmáythànhviênkhác.',source='Nguồn: host.json, per-run software-versions.json và báo cáo §6.')
-    table(s,.7,2,8.3,4.2,['Thành phần','Quan sát'],[['CPU',host['cpu_model']],['CPU logic / RAM',f"{host['cpu_logical']} / {fmt(host['mem_total_kib']/1024**2,2)} GiB"],['Spark / Java',m['runtime']['spark']+' / '+m['runtime']['java']],['Triển khai','local[2] · full batch · DB bất biến'],['Đánh giá','Counts + values + lỗi + tái lập']],[.30,.70],18)
+    table(s,.7,2,8.3,4.2,['Thành phần','Quan sát'],[['CPU',host['cpu_model']],['CPU logic / RAM',f"{host['cpu_logical']} / {fmt(host['mem_total_kib']/1024**2,2)} GiB"],['Spark / Java',m['runtime']['spark']+' / '+m['runtime']['java']],['Hadoop client / server',hdfs_runtime_label(m)],['Triển khai','local[2] · HDFS Compose · full batch'],['Đánh giá','Counts + values + lỗi + tái lập']],[.35,.65],16)
     text(s,9.4,2.5,3,3.6,'Không đo peak CPU/RAM\nKhông baseline framework\nKhông claim cluster\nKhông suy độ sẵn sàng',21,'primary')
     # 12 native chart
     s=new('Kiểm thử theo lớp; skip được ghi riêng',['6.2. Thiết kế kiểm thử theo lớp','7.2. Kết quả test và ý nghĩa của lỗi được phát hiện'],'Sốpassedlấytừtest-summarymới,khônghardcode. Opt-inpartialseedchạyriêngkhônggộpsuite. KiểmmấtnguồnđượcdừngDBthật,khôngchỉmock. Counts xanhkhôngchứngminhbao phủmọicrash.',source='Nguồn: fixture/test-summary.json, partial-seed log và báo cáo §6–7.')
@@ -167,7 +173,7 @@ def build():
     table(s,.7,2,11.95,4.2,['Ranh giới','Rủi ro','Gate sửa'],[['CSV / IDs','Cột ghi đè; cast mất dữ liệu','Header/type/range strict trước cast'],['Verification','Lỗi mới còn passed cũ','Lifecycle riêng + ràng buộc report bytes'],['Evidence','Rỗng/trùng khóa; image tag thay đổi','Fail-closed + image content ID/revision'],['Hồ sơ','Counts/layout hardcode vẫn PASS','Shared evidence + so bảng/charts thực']],[.22,.38,.40],18)
     # 16
     s=new('Trade-offs: phù hợp đồ án không đồng nghĩa production',['8.2. Trade-offs của thiết kế','8.3. Hạn chế, vấn đề chưa giải quyết và đe dọa tính hợp lệ'],'Cầnnhấnmạnhnguồnbấtbiến,fullbatchvàdrivercollectlàgiảđịnh. Metadatavalidationđượcsửanghiêmkhôngtạodistributedtransaction. Tínhhợplệbênngoàibịgiớihạnbởi1host/1dataset/ítruns. Pinversionkhônglàbuildbit-identicaltươnglai.')
-    table(s,.7,2,11.95,4.15,['Lựa chọn','Lợi ích','Đánh đổi'],[['Snapshot trước transform','Replay, kiểm toán từ bản đã đọc','Thêm I/O, không ACID xuyên DB'],['Full batch · local[2]','Đơn giản và dễ tái hiện','Không incremental / scale-out'],['Verifier collect toàn bộ','Expected rõ cho tập nhỏ','Bộ nhớ tăng theo dữ liệu'],['Reject thay vì tự sửa','Không âm thầm đổi ý nghĩa','Cần xử lý nguồn sai có chủ đích']],[.28,.35,.37],19)
+    table(s,.7,2,11.95,4.15,['Lựa chọn','Lợi ích','Đánh đổi'],[['HDFS snapshot trước transform','Read-back, replay, kiểm toán','Thêm I/O; single-node không HA'],['Full batch · local[2]','Đơn giản và dễ tái hiện','Không incremental / scale-out'],['Verifier collect toàn bộ','Expected rõ cho tập nhỏ','Bộ nhớ tăng theo dữ liệu'],['Reject thay vì tự sửa','Không âm thầm đổi ý nghĩa','Cần xử lý nguồn sai có chủ đích']],[.28,.35,.37],19)
     # 17
     s=new('Kết luận theo RQ và hướng phát triển có ưu tiên',['9.1. Kết luận','9.2. Hướng phát triển có thứ tự ưu tiên'],'RQ1đạttheogiátrịtrongnguồnbấtbiến,RQ2đạtcáctìnhhuốngđãkiểm,RQ3clonecùnghost. Khôngnóimọilỗikhôngcòn. Hướngtiếptheo:kiểmmáythànhviênkhác,thiếtkếbenchmarknhiềulặpcóbaseline,nếunguồnghiđồngthờithìcầnversioning/coordination. Khôngnhậnnhữnghướngđólàđãtriểnkhai.')
     for x,title,body in [(.7,'Đã kiểm chứng','Bảo toàn dữ liệu\nLỗi không báo success giả\nRun lặp + clone cùng host'),(6.8,'Chưa được suy rộng','Production availability\nSnapshot xuyên DB\nƯu thế tốc độ / cluster')]:

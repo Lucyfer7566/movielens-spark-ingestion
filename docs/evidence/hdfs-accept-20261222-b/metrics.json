@@ -1,0 +1,53 @@
+{
+  "canonical_report_sha256": {
+    "part-00000-bb52d906-ac52-4d41-a6af-2eab1b0aeffe-c000.csv": "b4c16b4f923981e6ccb4ed63f8110caad3cc27db141daf11337ac55cfbb78cef"
+  },
+  "checks": {
+    "hdfs_report_read_back": "passed",
+    "hdfs_run_reserved": "passed",
+    "hdfs_snapshots_read_back": "passed",
+    "independent_hdfs_report_values": "passed",
+    "local_report_export_values": "passed",
+    "metadata_stable": "passed",
+    "report_export_sha256": "passed",
+    "report_invariants": "passed",
+    "report_written_to_hdfs": "passed",
+    "source_contract": "passed"
+  },
+  "completed_at_utc": "2026-12-22T05:21:27.987760+00:00",
+  "dataset": "movielens",
+  "distinct_users": 610,
+  "hdfs_run_uri": "hdfs://namenode:9000/bda501/movielens/runs/hdfs-accept-20261222-b",
+  "movies_rows": 9742,
+  "ratings_rows": 100836,
+  "report_rows": 9742,
+  "report_sha256": {
+    "part-00000-bb52d906-ac52-4d41-a6af-2eab1b0aeffe-c000.csv": "b4c16b4f923981e6ccb4ed63f8110caad3cc27db141daf11337ac55cfbb78cef"
+  },
+  "report_uri": "hdfs://namenode:9000/bda501/movielens/runs/hdfs-accept-20261222-b/report/movies",
+  "run_id": "hdfs-accept-20261222-b",
+  "runtime": {
+    "java": "17.0.21.1",
+    "provenance": {
+      "code_revision": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
+      "hadoop_client_version": "3.3.4",
+      "hdfs_server_image_ref": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
+      "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
+      "image_id": "sha256:8859c183899aac4b3e3f7378ffd83b988468a603e8307e5e8964444272447f11",
+      "observed_package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+      "package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+      "spark_version": "3.5.10"
+    },
+    "python": "3.12.16",
+    "spark": "3.5.10"
+  },
+  "snapshots": {
+    "movies": "hdfs://namenode:9000/bda501/movielens/runs/hdfs-accept-20261222-b/raw/movies",
+    "ratings": "hdfs://namenode:9000/bda501/movielens/runs/hdfs-accept-20261222-b/raw/ratings"
+  },
+  "source_manifest_id": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+  "started_at_utc": "2026-12-22T05:20:54.135374+00:00",
+  "status": "success",
+  "total_rating_count": 100836,
+  "unrated_movies": 18
+}

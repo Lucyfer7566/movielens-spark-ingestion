@@ -1,0 +1,25 @@
+{
+  "image_id": "sha256:8859c183899aac4b3e3f7378ffd83b988468a603e8307e5e8964444272447f11",
+  "code_revision": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
+  "package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+  "runtime": {
+    "java": "17.0.21.1",
+    "provenance": {
+      "code_revision": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
+      "hadoop_client_version": "3.3.4",
+      "hdfs_server_image_ref": "ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57",
+      "identity_method": "host wrapper pins image by content ID; build records revision and package bytes",
+      "image_id": "sha256:8859c183899aac4b3e3f7378ffd83b988468a603e8307e5e8964444272447f11",
+      "observed_package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+      "package_sha256": "479b17a8e7e1a46fb2d718fe03d98af6e36ae04dca623a09de1d9b6e5d4a7f12",
+      "spark_version": "3.5.10"
+    },
+    "python": "3.12.16",
+    "spark": "3.5.10"
+  },
+  "databases": {
+    "mongodb": "8.0.40",
+    "mysql": "8.4.13"
+  },
+  "origin": "recorded in this run and verification; not copied from an earlier image"
+}

@@ -1,4 +1,73 @@
 services:
+  hdfs-init:
+    image: ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57
+    user: "0:0"
+    command:
+      - bash
+      - -ec
+      - |
+        mkdir -p /data/dfs/name /data/dfs/data
+        chown hadoop:users /data/dfs/name /data/dfs/data
+    volumes:
+      - hdfs-namenode-data:/data/dfs/name
+      - hdfs-datanode-data:/data/dfs/data
+
+  namenode:
+    image: ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57
+    restart: unless-stopped
+    command:
+      - bash
+      - -ec
+      - |
+        if [ ! -f /data/dfs/name/current/VERSION ]; then
+          hdfs namenode -format -nonInteractive
+        fi
+        exec hdfs namenode
+    volumes:
+      - hdfs-namenode-data:/data/dfs/name
+      - ./docker/hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./docker/hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      hdfs-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 5 'http://127.0.0.1:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeInfo' | grep -Eq '\"Safemode\"[[:space:]]*:[[:space:]]*\"\"'"]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 20s
+    networks: [project-net]
+
+  datanode:
+    image: ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57
+    restart: unless-stopped
+    command: ["hdfs", "datanode"]
+    volumes:
+      - hdfs-datanode-data:/data/dfs/data
+      - ./docker/hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./docker/hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      hdfs-init: {condition: service_completed_successfully}
+      namenode: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 5 'http://namenode:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeInfo' | grep -Fq 'datanode:9866'"]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 20s
+    networks: [project-net]
+
+  hdfs-tools:
+    image: ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57
+    profiles: [tools]
+    command: ["hdfs", "dfsadmin", "-report"]
+    volumes:
+      - ./docker/hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./docker/hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode: {condition: service_healthy}
+      datanode: {condition: service_healthy}
+    networks: [project-net]
+
   mysql:
     image: mysql:8.4@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
     restart: unless-stopped
@@ -62,14 +131,21 @@ services:
       MONGO_DATABASE: ${MONGO_DATABASE:?}
       MONGO_READ_USER: ${MONGO_READ_USER:?}
       MONGO_READ_PASSWORD: ${MONGO_READ_PASSWORD:?}
+      HDFS_BASE_URI: hdfs://namenode:9000/bda501
+      HDFS_IMAGE_REF: ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HADOOP_USER_NAME: ${HADOOP_USER_NAME:-hadoop}
       HOME: /tmp
       JAVA_TOOL_OPTIONS: -Duser.home=/tmp
     depends_on:
       mysql: {condition: service_healthy}
       mongo: {condition: service_healthy}
+      namenode: {condition: service_healthy}
+      datanode: {condition: service_healthy}
     networks: [project-net]
     volumes:
       - ./outputs:/workspace/outputs
+      - ./docker/spark-hadoop-conf:/opt/hadoop-conf:ro
     command: ["python", "-c", "print('spark-job image ready')"]
 
   seed-job:
@@ -95,14 +171,21 @@ services:
       MONGO_SEED_PASSWORD: ${MONGO_SEED_PASSWORD:?}
       MONGO_READ_USER: ${MONGO_READ_USER:?}
       MONGO_READ_PASSWORD: ${MONGO_READ_PASSWORD:?}
+      HDFS_BASE_URI: hdfs://namenode:9000/bda501
+      HDFS_IMAGE_REF: ghcr.io/apache/hadoop:3.4.3@sha256:2913159244f766a2e4acf370c3cef7a5c0292989b0085e66bc870ba27d576b57
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HADOOP_USER_NAME: ${HADOOP_USER_NAME:-hadoop}
       HOME: /tmp
       JAVA_TOOL_OPTIONS: -Duser.home=/tmp
     depends_on:
       mysql: {condition: service_healthy}
       mongo: {condition: service_healthy}
+      namenode: {condition: service_healthy}
+      datanode: {condition: service_healthy}
     networks: [project-net]
     volumes:
       - ./outputs:/workspace/outputs
+      - ./docker/spark-hadoop-conf:/opt/hadoop-conf:ro
     command: ["python", "-c", "print('seed-job image ready')"]
 
 networks:
@@ -110,5 +193,7 @@ networks:
     driver: bridge
 
 volumes:
+  hdfs-namenode-data:
+  hdfs-datanode-data:
   mysql-data:
   mongo-data:

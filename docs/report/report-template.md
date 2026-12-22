@@ -20,7 +20,7 @@ Các mục tiêu được cụ thể hóa thành ba câu hỏi đánh giá. RQ1:
 
 ## 1.4. Phạm vi và ý nghĩa
 
-Phạm vi gồm full batch, Spark local[2], MySQL movies, MongoDB ratings, snapshot và báo cáo bốn cột. CSV chỉ phục vụ chuẩn bị nguồn và kiểm toán riêng, không được mount vào tiến trình ingest để thay thế DB. Streaming, CDC, Kafka, HDFS/YARN, ML, dashboard và triển khai cloud không thuộc phạm vi. Hai DB là nguồn mô phỏng được dự án tạo từ CSV, không phải kiến trúc vận hành thật của MovieLens.
+Phạm vi gồm full batch, Spark local[2], MySQL movies, MongoDB ratings, HDFS snapshot/report và đối chiếu độc lập. CSV chỉ phục vụ chuẩn bị nguồn và verifier riêng, không được mount vào tiến trình ingest để thay thế DB. HDFS chạy như single-node Hadoop trong Compose project cô lập; đây là lớp trung gian bền cho snapshot và report, không phải HA hay cluster chịu lỗi. Streaming, CDC, Kafka, YARN, ML, dashboard và triển khai cloud không thuộc phạm vi. Hai DB là nguồn mô phỏng được dự án tạo từ CSV, không phải kiến trúc vận hành thật của MovieLens.
 
 Ý nghĩa của đồ án là một trường hợp có thể kiểm tra lại về ingestion đa nguồn: nguyên tắc đọc đúng nguồn, kiểm hợp đồng trước phép biến đổi mất thông tin, giữ dữ liệu chưa có tương tác và phân biệt kết quả đã kiểm với kết quả mới chỉ được tạo. Đóng góp nằm ở sự kết nối giữa thiết kế, test và bằng chứng thực thi, không phải một thuật toán tổng hợp mới.
 
@@ -62,9 +62,9 @@ Do đó, schema của nguồn, biểu diễn tạm lúc đọc và schema chuẩ
 
 ## 2.5. Snapshot, provenance và khả năng tái lập
 
-Parquet là định dạng hướng cột có schema, phù hợp để lưu snapshot mà Spark có thể đọc lại độc lập. Trong đồ án, lợi ích được sử dụng là sự phân tách giữa bước đọc DB với bước tổng hợp: report dùng snapshot đã ghi và đã kiểm, không tự đọc lại DB ở mỗi phép biến đổi. Không có thực nghiệm trong đồ án chứng minh tỷ lệ nén hay tốc độ của Parquet tốt hơn một định dạng khác.[@PARQUET]
+Parquet là định dạng hướng cột có schema, phù hợp để lưu snapshot mà Spark có thể đọc lại độc lập. Trong đồ án, Spark ghi hai snapshot lên HDFS trong Compose, đọc lại và kiểm schema/count/value trước khi cấp DataFrame cho phép biến đổi. Report CSV canonical cũng được ghi và đọc lại từ HDFS; bản trên host chỉ là export tiện dụng được so byte với bản canonical. Không có thực nghiệm trong đồ án chứng minh tỷ lệ nén hay tốc độ của Parquet tốt hơn một định dạng khác.[@PARQUET]
 
-Manifest và run ID giải quyết hai lớp truy nguyên khác nhau. Manifest định danh bộ bytes nguồn; run ID định danh một lần xử lý không được ghi đè. Snapshot lưu đầu vào đã đọc, còn audit/verification lưu kết quả đối chiếu. Compose hỗ trợ cô lập mạng và cấu hình các thành phần, nhưng không thay thế kiểm tra rằng clone thật sự dùng secrets, volumes và output mới.[@COMPOSE]
+Manifest và run ID giải quyết hai lớp truy nguyên khác nhau. Manifest định danh bộ bytes nguồn; run ID định danh một lần xử lý không được ghi đè, kể cả khi cùng run ID được thử từ một thư mục output khác. Snapshot/report canonical nằm trong named volumes của đúng Compose project; `down` dừng containers nhưng giữ volumes. Compose hỗ trợ cô lập mạng và cấu hình các thành phần, nhưng không thay thế kiểm tra rằng clone thật sự dùng secrets, volumes và output mới.[@COMPOSE]
 
 # 3. Data
 
@@ -105,7 +105,7 @@ Mean/median/P90/max ở Bảng 3.2 tính trên toàn bộ danh mục, gồm cả
 
 ## 3.3. Thu thập, kiểm tra và tiền xử lý
 
-Quy trình thu thập tải ZIP qua HTTPS có xác minh TLS, kiểm các entry cần thiết và giới hạn kích thước trước khi công bố artifact. Downloader từ chối ghi đè dữ liệu đã có. Profile kiểm header, ID nguyên dương, miền rating và bước điểm, title, duplicate và orphan. Record CSV có delimiter nhưng toàn trường rỗng bị từ chối; nó khác với dòng trắng vật lý được parser CSV bỏ qua.
+Quy trình thu thập tải ZIP qua HTTPS có xác minh TLS, kiểm các entry cần thiết và giới hạn kích thước trước khi công bố artifact. Downloader từ chối ghi đè dữ liệu đã có. Profile kiểm header, ID nguyên dương, miền rating và bước điểm, title, duplicate và orphan. Record CSV có delimiter nhưng toàn trường rỗng bị từ chối; nó khác với dòng trắng vật lý được parser CSV bỏ qua. Trong run ingest, CSV không được mount vào Spark-job: dữ liệu được đọc từ hai DB, materialize vào HDFS và đối chiếu với CSV chỉ trong verifier độc lập.
 
 Trong bản sử dụng, các kiểm tra hợp đồng đều đạt mà không cần xóa dòng, nội suy điểm, deduplicate hoặc điền giá trị thiếu. Vì vậy, “làm sạch” trong đồ án chủ yếu là kiểm soát và từ chối dữ liệu sai; không có quy trình sửa dữ liệu hàng loạt được ngầm thực hiện. Các bước tiền xử lý áp dụng là lựa chọn cột, ánh xạ tên và kiểu theo hợp đồng, cùng tạo index/khóa tại DB. Việc không tự sửa giúp đối chiếu đầy đủ giữa CSV và nguồn mô phỏng có ý nghĩa.
 
@@ -138,9 +138,9 @@ Bảng 4.1. Yêu cầu và tiêu chí kiểm chứng
 | FR1 | Đọc MySQL và MongoDB thật | Hai connector thực hiện action; ingest không có CSV mount |
 | FR2 | Chỉ seed nguồn trống | Chạy lại bị từ chối; dữ liệu cũ không đổi |
 | FR3 | Kiểm dữ liệu đầu vào | Từ chối cast mất thông tin, NULL sai, duplicate/orphan |
-| FR4 | Lưu snapshot và tạo report | Đọc lại Parquet; đủ một dòng/phim và bốn cột |
+| FR4 | Lưu snapshot/report canonical trên HDFS | Đọc lại Parquet và CSV canonical; đủ một dòng/phim, bốn cột; export bytes khớp |
 | FR5 | Quản lý trạng thái run | ID không ghi đè; run lỗi không có metrics success |
-| FR6 | Đối chiếu độc lập | So nội dung CSV–DB–Parquet và tính expected bằng Python |
+| FR6 | Đối chiếu độc lập | So nội dung CSV–MySQL–MongoDB–HDFS Parquet/report canonical/export; expected bằng Python |
 | NFR1 | Tái lập có kiểm soát | Clone/namespace/secrets/volumes/output mới trên cùng host |
 | NFR2 | Phân quyền và tránh lộ secrets | Spark read-only, DB không publish port, log kiểm secret |
 | NFR3 | Khả năng kiểm toán/bảo trì | Module tách trách nhiệm; evidence gắn run và source ID |
@@ -154,9 +154,17 @@ Hình 4.1. Kiến trúc và luồng dữ liệu.
 
 Nguồn: thiết kế của đồ án. Verifier là tiến trình kiểm toán riêng, không phải nguồn nghiệp vụ thứ ba.
 
-Hệ thống được chia thành chuẩn bị nguồn, ingest/xử lý và kiểm toán. Seed-job có quyền ghi để thiết lập MySQL movies và MongoDB ratings. Spark-job chỉ được đọc hai DB; nó tạo snapshot trong thư mục run rồi thực hiện transform từ snapshot. Verifier được cấp thêm CSV để so nguồn và kết quả. Sự phân tách này ngăn việc pipeline vô tình đọc trực tiếp CSV mà vẫn tạo một báo cáo có vẻ đúng.
+Hệ thống được chia thành chuẩn bị nguồn, ingest/xử lý và kiểm toán. Seed-job có quyền ghi để thiết lập MySQL movies và MongoDB ratings. Spark-job chỉ được đọc hai DB; nó ghi snapshot Parquet vào HDFS, đọc lại các snapshot đó rồi mới transform, ghi report canonical lên HDFS và xác minh read-back trước khi công bố success. Verifier là tiến trình riêng: ngoài việc so DB và CSV nguồn, nó đọc HDFS Parquet/report trực tiếp, kiểm toàn bộ giá trị, schema, hash và bản export trên host. Sự phân tách này ngăn việc pipeline vô tình đọc trực tiếp CSV hoặc xác minh chỉ bằng counts mà vẫn tạo một báo cáo có vẻ đúng.
 
-Các DB chạy trong mạng Compose riêng và không publish port ra host. Thư mục output là bind mount để người dùng có thể kiểm kết quả. Cấu hình tài khoản lấy từ .env cục bộ được Git ignore; entry point ánh xạ UID/GID rồi hạ quyền trước khi chạy job. Thiết kế nhằm phục vụ demo local, không được coi là thay thế quản trị secrets hoặc TLS cho một triển khai production.
+Run chuẩn: base URI `{{hdfs_base_uri}}`.
+
+Run-relative path: `{{hdfs_run_relative}}`.
+
+Snapshots: `raw/movies/` và `raw/ratings/`.
+
+Report canonical: `report/movies/`. Các đường dẫn gốc lấy từ metrics/provenance của accepted run, không ghép từ Docker tag.
+
+MySQL, MongoDB, NameNode và DataNode chạy trong mạng Compose riêng, không publish port ra host; mỗi project có HDFS named volumes riêng. HDFS là một NameNode và một DataNode, không có HA, replication dự phòng hay bảo đảm chịu lỗi node. Thư mục host output là bind mount cho lifecycle/evidence và bản report tiện dụng; raw snapshots chuẩn không được chép ra host. Cấu hình tài khoản lấy từ .env cục bộ được Git ignore; entry point ánh xạ UID/GID rồi hạ quyền trước khi chạy job. Thiết kế phục vụ demo local, không được coi là thay thế quản trị secrets hoặc TLS cho production.
 
 ## 4.3. Module và tương tác
 
@@ -169,8 +177,9 @@ Bảng 4.2. Phân chia trách nhiệm trong mã nguồn
 | config / sources | Run config, read credentials, hai readers | Quyết định kết quả nghiệp vụ |
 | contracts | Kiểm schema và ràng buộc dữ liệu | Tự sửa bản ghi sai |
 | transforms | Group ratings, LEFT JOIN, invariant report | Đọc CSV hoặc secrets |
-| pipeline | Run lifecycle, snapshot, audit, metrics | Benchmark nhiều cấu hình |
-| verifier | Expected độc lập và so đầy đủ | Thay thế nguồn của ingest |
+| storage | Explicit HDFS URI, exclusive run marker, Parquet/report read/write | Tự xóa partial run |
+| pipeline | Run lifecycle, HDFS snapshot/read-back, report/audit/metrics | Benchmark nhiều cấu hình |
+| verifier | Expected độc lập; so CSV, DB, HDFS Parquet/report và export | Thay thế nguồn của ingest |
 
 MySQL thực thi khóa chính trên danh mục; MongoDB có unique index trên cặp user_id/movie_id. Quan hệ movie_id giữa hai DB chỉ là quan hệ logic, không có foreign key được một DB duy nhất thực thi xuyên nguồn. Vì thế Spark còn phải kiểm orphan sau đọc. Các marker readiness là metadata điều khiển, không thêm một tập nghiệp vụ mới vào phép tổng hợp.
 
@@ -183,7 +192,7 @@ Hình 4.2. Vòng đời run và công bố trạng thái.
 
 Nguồn: thiết kế của đồ án; đối chiếu với regression tests về terminal publication.
 
-Run directory được reserve bằng thao tác tạo không cho tồn tại trước. Sau running, pipeline đọc/kiểm nguồn, ghi/đọc snapshot, tạo và audit report, hoàn tất Spark do nó sở hữu rồi công bố terminal state và metrics. Nếu một thao tác terminal bị lỗi, success marker được thu hồi và failure được ghi khi còn có thể ghi filesystem. Ranh giới bảo đảm vẫn phụ thuộc vào filesystem hoạt động bình thường; đây không phải commit log phân tán có phục hồi sau mọi kiểu crash.
+Mỗi run được claim bởi một marker `_RESERVED` tạo trên HDFS với overwrite disabled; path cũ hoặc cạnh tranh đều bị từ chối và không tự xóa. Sau running, pipeline đọc/kiểm nguồn, ghi/đọc snapshot, tạo report canonical trên HDFS và xác minh giá trị/hash, hoàn tất Spark do nó sở hữu rồi công bố terminal state và metrics. Nếu một thao tác thất bại, success metrics không được để lại; partial HDFS artifacts giữ lại làm bằng chứng. Bảo đảm phụ thuộc filesystem hoạt động bình thường; đây không phải transaction xuyên DB/HDFS hoặc commit log có phục hồi sau mọi kiểu crash.
 
 Lựa chọn snapshot làm tăng I/O nhưng cho phép replay phép tổng hợp và kiểm nội dung mà không tiếp tục phụ thuộc DB. Lựa chọn full batch giữ thiết kế đơn giản và dễ đối chiếu, đổi lại không xử lý cập nhật gia tăng. Những đánh đổi này khớp câu hỏi về tính đúng/tái lập của đồ án hơn một kiến trúc streaming lớn nhưng thiếu bằng chứng end-to-end.
 
@@ -214,6 +223,7 @@ Bảng 5.1. Phiên bản runtime ghi trong evidence
 | MySQL / MongoDB | {{runtime_mysql}} / {{runtime_mongo}} |
 | MySQL Connector/J | 9.7.0 |
 | Mongo Spark Connector | 10.7.0, artifact Scala _2.12 |
+| Spark Hadoop client / HDFS server | {{hadoop_client_version}} / Hadoop {{hdfs_server_version}}, server image pin theo digest |
 
 Runtime được build thành image với các JAR và phụ thuộc bắc cầu cần thiết. JDBC reader khai báo driver và schema cột movies; Mongo reader chỉ định collection cùng schema tạm để bảo toàn IDs trước cast. Việc đóng JAR lúc build tách điều kiện mạng lúc demo khỏi bước ingest, nhưng không miễn yêu cầu kiểm tương thích Java/Spark/Scala/connector.[@JDBC][@MONGO]
 
@@ -229,7 +239,7 @@ DataFrame nguồn được persist trong phạm vi run để hạn chế các l�
 
 Expected được tính bằng Python chuẩn: duyệt ratings để lập số lượt/tổng điểm theo movie_id, sau đó ghép với toàn movies. Hàm expected không gọi lại hàm aggregation Spark. Mục đích là giảm khả năng hai bên cùng lặp lại một lỗi trong cùng logic. Title và count so exact; average dùng sai số tuyệt đối không quá 10⁻⁹ và kiểm riêng tính tương đương NULL.
 
-Verifier ngoài pipeline so toàn bộ movies/ratings giữa CSV, DB và Parquet, đồng thời so mọi dòng report. Với bộ nhỏ, phép collect về driver cho một đối chiếu đầy đủ và dễ kiểm tra. Chi phí bộ nhớ tăng theo dữ liệu và không phù hợp khi mở rộng lớn; phương pháp này được chọn trong giới hạn đồ án, không nhận là bộ kiểm toán phân tán.
+Verifier ngoài pipeline mở Spark để đọc Parquet snapshot canonical trên HDFS, kiểm schema/type và so toàn bộ giá trị với CSV cùng MySQL/MongoDB. Nó đọc report canonical trực tiếp từ HDFS, kiểm nội dung bằng arithmetic Python độc lập, so byte-for-byte với host export, hash và immutability. Với bộ nhỏ, phép collect về driver cho một đối chiếu đầy đủ và dễ kiểm tra. Chi phí bộ nhớ tăng theo dữ liệu và không phù hợp khi mở rộng lớn; phương pháp này được chọn trong giới hạn đồ án, không nhận là bộ kiểm toán phân tán.
 
 ## 5.5. Các vấn đề kỹ thuật và giải pháp
 
@@ -252,13 +262,22 @@ Bảng 6.1. Môi trường quan sát trên host thực nghiệm
 | Kiến trúc / Linux kernel | {{architecture}} / {{kernel}} |
 | Docker / Compose | {{docker_version}} / {{compose_version}} |
 | Spark master | local[2], một host, không phải hai node |
+| HDFS runtime | Compose single-node Hadoop {{hdfs_server_version}}; persistent volumes theo project, không HA |
 | Nguồn | Full batch, hai DB giữ bất biến khi đối chiếu |
+
+Run chuẩn: `{{accepted_run_id}}`.
+
+Full HDFS URI và image SHA-256 pin được lưu trong metrics/provenance.
+
+HDFS server tag: `{{hdfs_server_tag}}`; Spark Hadoop client: `{{hadoop_client_version}}`.
+
+Địa chỉ nội bộ thuộc Compose project, không phải HDFS host.
 
 Thông tin phần cứng được đọc lại trên host; nó không phải phép đo CPU/RAM peak trong các run đã lưu. Image nền/DB và dependencies được pin/ghi phiên bản, nhưng các gói apt/build tooling chưa có snapshot mirror, nên không tuyên bố mọi build tương lai giống nhau từng byte. Không thu thập đủ dữ liệu để đưa ra giới hạn tài nguyên tối thiểu có bảo đảm.
 
 ## 6.2. Thiết kế kiểm thử theo lớp
 
-Unit tests kiểm parser, config, hợp đồng, transform, verifier và lỗi terminal bằng fault injection. Integration tests làm việc với MySQL/Mongo thật trong namespace fixture để kiểm seed và snapshot. E2E kiểm chuỗi seed/ingest/report cùng các tình huống sử dụng sai. Acceptance ở host còn dừng thật từng DB, kiểm exit khác 0 và không tạo success mới, rồi khôi phục dịch vụ. Fixtures nhỏ giúp xác định expected chính xác; MovieLens dùng cho đối chiếu đầy đủ ở quy mô thực của bài.
+Unit tests kiểm parser, config, hợp đồng, transform, verifier và lỗi terminal bằng fault injection. Integration tests làm việc với MySQL/Mongo/HDFS thật trong namespace fixture để kiểm seed, reservation cạnh tranh, snapshots và report canonical. E2E kiểm chuỗi seed/ingest/report cùng các tình huống sử dụng sai. Acceptance ở host dừng thật từng DB và HDFS node, kiểm permission/stale path, exit khác 0 và không tạo success mới rồi khôi phục dịch vụ. Fixtures nhỏ giúp xác định expected chính xác; MovieLens dùng cho đối chiếu đầy đủ ở quy mô thực của bài.
 
 Bảng 6.2. Các lớp test case và kết quả mong đợi
 
@@ -270,8 +289,8 @@ Bảng 6.2. Các lớp test case và kết quả mong đợi
 | TC04 | Duplicate/orphan/rating ngoài thang | Từ chối, không tự drop/dedupe |
 | TC05 | Quote/Unicode/whitespace, record rỗng | Round-trip title exact; record sai bị từ chối trước DB |
 | TC06 | Seed lần hai hoặc lỗi giữa Mongo batch | Không ghi đè; nguồn partial không được ready |
-| TC07 | Mỗi DB dừng, credential sai, marker pending | Exit khác 0; không success metrics mới |
-| TC08 | Run ID cũ hoặc path traversal | Từ chối trước đọc nguồn; không đổi run thành công |
+| TC07 | DB hoặc NameNode/DataNode dừng, credential sai, marker pending | Exit khác 0; không success metrics mới |
+| TC08 | Run ID cũ/cạnh tranh hoặc path traversal | Từ chối; không đổi run thành công hoặc xóa HDFS path |
 | TC09 | Ghi terminal state/metrics hoặc shutdown lỗi | Failed, failure artifact và không để success sai |
 | TC10 | Report cố ý sai title/avg nhưng counts đúng | Verifier phải phát hiện |
 | TC11 | MovieLens chạy lặp và clone mới | Report bằng theo khóa, counts/title exact, avg tolerance |
@@ -290,17 +309,17 @@ Reproduction dùng clone local sạch, secrets mới, download mới, namespace/
 
 ## 7.1. Các chức năng đã hoàn thành và đối chiếu dữ liệu
 
-Run được chọn làm bằng chứng là {{accepted_run_id}}, đối chiếu với run lặp {{repeat_run_id}}. Source revision của runtime được ghi là {{logic_commit}}; báo cáo không dùng HEAD hiện tại để gán lại nguồn gốc cho một run cũ. Bảng 7.1 phân biệt profile CSV, dữ liệu đã đọc/snapshot và chỉ tiêu report; sự khớp được kiểm bằng các phép đọc và so giá trị, không phải chép expected vào mọi cột.
+Run được chọn làm bằng chứng là {{accepted_run_id}}, đối chiếu với run lặp {{repeat_run_id}}. Source revision/package fingerprint và image content identity của runtime được ghi theo chính run, không dùng HEAD hiện tại để gán lại nguồn gốc cho một run cũ. Bảng 7.1 phân biệt profile CSV, dữ liệu DB/HDFS đã đọc và report canonical; sự khớp được kiểm bằng các phép đọc và so giá trị, không phải chép expected vào mọi cột.
 
 Bảng 7.1. Bảo toàn dữ liệu qua các lớp
 
-| Chỉ tiêu | CSV / profile | DB–Parquet / report đã kiểm |
+| Chỉ tiêu | CSV / profile | DB–HDFS Parquet / report canonical đã kiểm |
 |---|---|---|
 | Số phim | {{movies_rows}} | {{observed_movies}} snapshot; {{observed_report_rows}} report rows |
 | Số ratings | {{ratings_rows}} | {{observed_ratings}} snapshot; tổng rating_count bằng {{observed_total_ratings}} |
 | Users phân biệt | {{distinct_users}} | {{observed_users}} |
 | Phim chưa chấm | {{unrated_movies}} | {{observed_unrated}}, count 0 và avg NULL |
-| Nội dung | Giá trị nguồn | So đầy đủ CSV–DB–Parquet và mọi dòng report: passed |
+| Nội dung | Giá trị nguồn | So đầy đủ CSV–MySQL–MongoDB–HDFS Parquet/report canonical và export: passed |
 
 Kết quả trả lời RQ1 trong điều kiện nguồn bất biến: danh mục không bị co lại theo tập phim có tương tác và các lượt chấm được bảo toàn. Việc {{unrated_movies}} phim chưa chấm vẫn tồn tại có ý nghĩa hơn một tổng count đúng đơn lẻ, vì nó trực tiếp kiểm quyết định LEFT JOIN. Title được so exact còn kiểm việc truyền chuỗi qua các định dạng khác nhau.
 
@@ -351,7 +370,7 @@ Bảng 7.4. Truy vết câu hỏi và yêu cầu đến bằng chứng thực ng
 
 | Câu hỏi / yêu cầu | Chỉ tiêu và kết quả | Artifact kiểm chứng |
 |---|---|---|
-| RQ1; FR1, FR3–FR4 | CSV–DB–Parquet/report toàn giá trị passed; giữ {{observed_unrated}} phim zero | verification.json, metrics.json của run chuẩn |
+| RQ1; FR1, FR3–FR4 | CSV–MySQL–MongoDB–HDFS Parquet/report toàn giá trị passed; giữ {{observed_unrated}} phim zero | verification.json, metrics.json của run chuẩn |
 | RQ2; FR2, FR5–FR6 | Lỗi nguồn/seed/lifecycle/schema bị từ chối; verification không giữ pass cũ | fixture/acceptance.log; partial-seed-final.log; test_audit_gate_regressions.py |
 | RQ3; NFR1 | Run lặp tương đương; clone cùng host passed | accepted-run.json; reproducibility.json và .log |
 | NFR2–NFR3 | Accounts tách quyền, mạng private; secret scan; runtime truy nguyên | compose.yaml; fixture/test-summary.json; software-versions.json của run chuẩn |
@@ -362,7 +381,7 @@ Các artifact run chuẩn nằm trong docs/evidence/{{accepted_run_id}}/; các a
 
 ## 8.1. Đóng góp và điểm mạnh
 
-Đóng góp chính là một pipeline có chuỗi bằng chứng liên tục: manifest định danh dữ liệu; seed/read accounts phân vai; snapshot giữ bản đã đọc; report được kiểm bằng arithmetic độc lập; run ID và terminal state bảo vệ khỏi ghi đè hoặc công nhận một output dở dang. Dữ liệu vừa đủ nhỏ để so đầy đủ giúp các kết luận về bảo toàn giá trị có cơ sở mạnh hơn một minh họa chỉ đếm bản ghi.
+Đóng góp chính là một pipeline có chuỗi bằng chứng liên tục: manifest định danh dữ liệu; seed/read accounts phân vai; HDFS giữ snapshot đã đọc và report canonical; verifier đọc lại, kiểm values/hash bằng arithmetic độc lập; run ID và terminal state bảo vệ khỏi ghi đè hoặc công nhận output dở dang. Dữ liệu vừa đủ nhỏ để so đầy đủ giúp các kết luận về bảo toàn giá trị có cơ sở mạnh hơn một minh họa chỉ đếm bản ghi.
 
 Điểm mạnh khác là thiết kế test xuất phát từ lỗi có thể xảy ra ở ranh giới. Phân biệt kiểu gốc và kiểu sau cast, kiểm CSV round-trip bằng parser khác writer và fault-inject terminal publication đều hướng tới hành vi quan sát được. Tuy vậy, sự độc lập của verifier cũng có giới hạn: nó dùng cùng một bản nguồn và cùng các giả định nghiệp vụ, nên không xác nhận nguồn MovieLens phản ánh đầy đủ hiện thực bên ngoài.
 
@@ -374,7 +393,7 @@ Bảng 8.1. Lợi ích và chi phí của các quyết định chính
 |---|---|---|
 | Hai DB nguồn mô phỏng | Kiểm hai connector và mô hình lưu trữ | Tăng cấu hình; không là khuyến nghị kiến trúc cho mọi ứng dụng |
 | Full batch + local[2] | Đơn giản, dễ tái hiện/kiểm toán | Không đánh giá incremental hoặc scale-out |
-| Snapshot trước transform | Kiểm độc lập và replay từ bản đã đọc | Thêm ghi/đọc lưu trữ |
+| HDFS snapshot trước transform | Read-back, kiểm độc lập và replay từ bản đã đọc | Thêm ghi/đọc; single-node không có HA |
 | Reject thay vì tự sửa | Không âm thầm đổi ý nghĩa dữ liệu | Người dùng phải xử lý nguồn sai có chủ đích |
 | Verifier toàn bộ trên driver | Expected rõ, so nội dung đủ cho tập nhỏ | Tốn RAM và không scale tuyến tính vô hạn |
 | BSON int/long cho IDs | Tránh cắt double trước kiểm | Nguồn dùng whole-valued double phải có hợp đồng chuyển đổi khác |
@@ -388,13 +407,13 @@ Tính hợp lệ nội tại phụ thuộc vào việc giữ nguồn bất biế
 
 Tính hợp lệ bên ngoài bị giới hạn bởi một bộ dữ liệu nhỏ, một host và ít run. Chưa có thực nghiệm nhiều kích thước, tải đồng thời, hệ điều hành khác hoặc recovery sau mất điện. Chưa đo peak RAM/CPU hoặc phân rã chi phí theo stage. Bảng thời gian chỉ là quan sát của phiên bản đã chạy, không hỗ trợ một tuyên bố năng lực production.
 
-Readiness reader đã kiểm đúng một marker mỗi DB, grammar SHA lowercase và counts nguyên với miền hợp lệ trong lần sửa được kiểm lại. Tuy nhiên, validation cấu trúc này không xác thực một nguồn độc hại và không phát hiện mọi thay đổi nghiệp vụ ngoài seeder. Marker vẫn không thay transaction xuyên DB hoặc chữ ký nguồn.
+HDFS Compose chỉ có một NameNode/DataNode; mất node/storage có thể làm gián đoạn hoặc mất khả năng truy cập đến dữ liệu, không có HA/failover. Named volumes được cô lập theo project và `down` không xóa volumes, nhưng điều đó không thay thế backup. Readiness reader kiểm đúng marker của DB; validation cấu trúc không xác thực nguồn độc hại và không phát hiện mọi thay đổi nghiệp vụ ngoài seeder. Marker vẫn không thay transaction xuyên DB/HDFS hoặc chữ ký nguồn.
 
 Ngoài ra, pin image/dependency và log clone không bảo đảm mọi build tương lai giống từng byte khi apt/build tooling chưa snapshot. Quyền đọc và mạng private chỉ là kiểm soát local; deployment ngoài host cần TLS, quản trị secrets và audit access phù hợp. Không nên tuyên bố an toàn tuyệt đối từ một phép quét tìm đúng các secret cục bộ đã biết.
 
 ## 8.4. Sự nhất quán giữa mục tiêu, triển khai và kết quả
 
-RQ1 có bằng chứng full-value comparison và bảo toàn phim chưa chấm; RQ2 có negative tests cụ thể; RQ3 có run lặp và clone cùng host. ML/streaming không thuộc mục tiêu, nên không triển khai là giữ phạm vi. Tính đúng, tái lập và khả năng khái quát là ba tiêu chí riêng, không tự suy ra lẫn nhau.
+RQ1: so toàn giá trị qua HDFS, giữ phim chưa chấm. RQ2: negative tests gồm lỗi HDFS. RQ3: run lặp và clone cùng host. ML/streaming/YARN ngoài phạm vi. Tính đúng, tái lập và khả năng khái quát là các tiêu chí riêng.
 
 # 9. Conclusion & Future Work
 
@@ -408,7 +427,7 @@ Các kịch bản kiểm thử đã kiểm soát nhiều dạng lỗi nguồn, c
 
 Ưu tiên gần là chạy lại trên máy thành viên khác để tăng độ tin cậy của quy trình bàn giao; metadata validation đã được harden và kiểm regression trong phiên bản hiện tại. Tiếp theo, nếu cần đánh giá hiệu năng, phải thiết kế nhiều lần lặp, phân biệt cache, đo phase timings/peak resources và có baseline phù hợp; không chỉ vẽ thêm biểu đồ từ hai lần chạy hiện tại.
 
-Nếu chuyển sang nguồn có cập nhật, cần thiết kế versioning/snapshot nhất quán hoặc ingestion gia tăng cùng cơ chế phục hồi rõ ràng. Nếu tăng quy mô, cần thay phép collect toàn bộ bằng đối chiếu phân vùng hoặc chiến lược kiểm toán có chứng minh phạm vi sai số. TLS, secrets manager và kiểm soát truy cập là điều kiện triển khai production, không phải phần đã được chứng minh trong demo local.
+Nếu chuyển sang nguồn có cập nhật, cần thiết kế versioning/snapshot nhất quán hoặc ingestion gia tăng cùng cơ chế phục hồi rõ ràng. Nếu tăng quy mô, cần chuyển HDFS single-node sang cụm có HA/replication/backup phù hợp và thay phép collect toàn bộ bằng đối chiếu phân vùng hoặc chiến lược kiểm toán có chứng minh phạm vi sai số. TLS, secrets manager và kiểm soát truy cập là điều kiện triển khai production, không phải phần đã được chứng minh trong demo local.
 
 # 10. References
 

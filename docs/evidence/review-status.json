@@ -1,0 +1,54 @@
+{
+  "status": "pending",
+  "pending_review_target": {
+    "base": "3df6d7b8f4722f61ab7746c35b07aa0681ab6a2c",
+    "head": "44102b53c760f6ba19198eda0f55eb6a747ec4a7",
+    "reviewable_tree_sha256": "1c5834cead66f03ad89e550c7ba5ba83410eb6d0d3ad25196559695e2955d9aa"
+  },
+  "reviewed_range": {
+    "base": "3df6d7b8f4722f61ab7746c35b07aa0681ab6a2c",
+    "snapshot": "dc8766a973067e105309ab9e633396c527a3e02c",
+    "package": ".superpowers/sdd/2026-12-21-hdfs-intermediate-plan/review-3df6d7b..dc8766a.diff",
+    "package_sha256": "9654db5c5e0070062ab23229805e8523ab9ce9043e01054576aa7aa5f30ede61"
+  },
+  "review_assessment_before_fixes": "No — fixes required",
+  "critical_open": 0,
+  "important_findings": [
+    {
+      "id": "datanode-negative-evidence",
+      "status": "fixed",
+      "verification": "Fresh acceptance project bda501-test-1797926743941289325 passed. The DataNode-down run is now required to fail at reserve_hdfs with Py4JJavaError and the observed 0-of-1-minReplication diagnostic; the release validator rejects a different stage or missing/mismatched diagnostic. Healthy fixture ingestion also passed through Spark and HDFS."
+    },
+    {
+      "id": "release-status-gating",
+      "status": "fixed",
+      "verification": "The release verifier now requires a complete review record, zero open critical findings, fixed required important findings, PASS checklist rows, fresh hygiene and history/publication scans, and both staged and unstaged diff checks before writing status=passed. Regression tests cover pending review/checklist and unresolved DataNode evidence."
+    }
+  ],
+  "minor_findings": [
+    {
+      "id": "compose-profile-explicit-target",
+      "status": "verified",
+      "verification": "Explicit docker compose run targeting hdfs-tools succeeded locally; the documented hdfs-status wrapper also passed during fresh fixture acceptance. Docker Compose documentation confirms an explicitly targeted profiled service can run without manually enabling its profile."
+    },
+    {
+      "id": "local-env-mode-check",
+      "status": "deferred",
+      "reason": "The release verifier intentionally checks the local .env mode (0600); README setup documents ./project.sh init as creating it. This gate is environment-specific and requires setup on a fresh checkout, but does not block this prepared candidate."
+    }
+  ],
+  "declined_to_judge": [
+    {
+      "item": "Accepted MovieLens rerun, clean-clone reproduction, and document rendering were not independently rerun by the reviewer.",
+      "ruling": "Retain the recorded evidence: the fixes change acceptance diagnostics and release gating, not pipeline runtime or report/slide sources; the new full fixture acceptance and release/document gates will be rerun.",
+      "cost_if_wrong": "A hidden dependency of the fixes on accepted data or document content could remain undetected."
+    },
+    {
+      "item": "Reviewer did not visually raster-review report/slides.",
+      "ruling": "Retain the separate visual-review evidence because no report/slide artifacts are changed by this fix pass; verify artifact hashes through the release gate.",
+      "cost_if_wrong": "A pre-existing visual issue outside the reviewer’s scope may remain; visual-review evidence is the controlling check."
+    }
+  ],
+  "re_reviewed_after_fixes": false,
+  "resolution_note": "The latest independent post-fix re-review completed with a not-ready verdict: it found the checklist review row incorrectly marked PASS while no qualifying current-tree post-fix review was recorded. The checklist and release summary have now been reset to Pending. The re-reviewer's separately computed fingerprint differed from the release gate's length-framed SHA-256; it is not used as release-gate evidence. Final review of the corrected target is still pending."
+}
